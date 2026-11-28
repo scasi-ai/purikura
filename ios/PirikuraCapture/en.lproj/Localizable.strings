@@ -1,0 +1,15 @@
+/* Pirikura Lock Screen capture */
+"lk.count %lld %lld" = "%1$lld/%2$lld";
+"lk.flip" = "Switch camera";
+"lk.open" = "Open Pirikura";
+"lk.shoot" = "Take six photos";
+"lk.countdown %lld" = "%lld";
+"lk.poseOf %lld %lld" = "Pose %1$lld of %2$lld";
+"lk.pose.peace" = "Peace sign";
+"lk.pose.heart" = "Heart hands";
+"lk.pose.surprised" = "Surprised!";
+"lk.pose.cheek" = "Hands on cheeks";
+"lk.pose.wink" = "Wink";
+"lk.pose.free" = "Free pose";
+"lk.copyPino" = "Copy Pino!";
+"lk.done" = "All done! Unlock and open Pirikura to make your sheet.";

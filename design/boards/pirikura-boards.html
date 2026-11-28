@@ -1,0 +1,1689 @@
+<title>Pirikura Boards</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: a sticky control bar (device, language, glass, theme), then the journey as sections of boards in order,
+   each board a device mock with a caption and a comment button. */
+:root {
+  --bg: #fbf7fb;
+  --fg: #2a1f2d;
+  --muted: #74667a;
+  --line: #e7dbe8;
+  --panel: #ffffff;
+  --accent: #d6337f;
+  --accent-ink: #ffffff;
+  --chip: #f3e9f3;
+  --display: "Mochiy Pop One", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1320px; margin: 0 auto; }
+header.top { padding-block: 28px 8px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 4vw, 40px); margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 .jp { color: var(--accent); margin-left: .3em; }
+.lede { max-width: 68ch; color: var(--muted); margin: 8px 0 0; }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.controls .wrap { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 10px; align-items: center; }
+.ctl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ctl > span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--fg); font: 500 13px var(--body); padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg button:focus-visible, .cbtn:focus-visible, nav.jump a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav.jump { display: flex; gap: 6px; flex-wrap: wrap; padding-block: 0 10px; }
+nav.jump a { font-size: 12px; color: var(--fg); text-decoration: none; background: var(--chip); padding: 4px 10px; border-radius: 999px; }
+section.step { padding-block: 28px 8px; border-top: 1px solid var(--line); }
+section.step:first-of-type { border-top: 0; }
+.step h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.step h2 small { font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 500; }
+.step p.intro { color: var(--muted); max-width: 72ch; margin: 6px 0 16px; }
+.boards { display: flex; flex-wrap: wrap; gap: 26px 22px; align-items: flex-start; }
+figure.board { margin: 0; display: grid; gap: 8px; justify-items: start; max-width: 100%; }
+figure.board figcaption { max-width: 280px; font-size: 13px; display: grid; gap: 4px; }
+.board.ipad figcaption, .board.phoneL figcaption { max-width: 540px; }
+.cap-title { font-weight: 700; }
+.cap-note { color: var(--muted); }
+.tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.tag { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--chip); color: var(--muted); font-weight: 700; }
+.tag.solo { color: #0a7d6a; } .tag.host { color: #b0306c; } .tag.guest { color: #2d5fc4; } .tag.edge { color: #a35a00; }
+.cbtn { justify-self: start; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 500 12px var(--body); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.cbtn[hidden] { display: none; }
+footer { padding-block: 32px 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 24px; }
+footer ul { margin: 6px 0 0; padding-left: 18px; max-width: 80ch; }
+
+/* ---------- device mocks ---------- */
+.dev { position: relative; border-radius: 38px; background: #0d0b0e; padding: 9px; box-shadow: 0 18px 40px rgba(40, 10, 40, .18); max-width: 100%; }
+.dev.phone { width: 270px; }
+.dev.ipad { width: 560px; border-radius: 26px; padding: 12px; }
+.dev.phoneL { width: 560px; }
+.dev.padP { width: 400px; border-radius: 26px; padding: 12px; }
+.screen { position: relative; overflow: hidden; border-radius: 30px; aspect-ratio: 9 / 19.5; color: var(--ink); font-family: var(--body); }
+.dev.ipad .screen { border-radius: 16px; aspect-ratio: 4 / 3; }
+.dev.phoneL .screen { aspect-ratio: 19.5 / 9; }
+.dev.padP .screen { border-radius: 16px; aspect-ratio: 3 / 4; }
+.screen * { box-sizing: border-box; }
+.sb { position: absolute; top: 8px; left: 18px; right: 18px; display: flex; justify-content: space-between; font: 700 10px var(--body); z-index: 9; color: var(--ink); }
+.dev.phone .island { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 74px; height: 20px; border-radius: 12px; background: #000; z-index: 10; }
+
+/* themes inside the phone */
+.th-kawaii { --chip-bg: #ffffff; --chip-ink: #3b2140; --chip-soft: rgba(255,255,255,.55); --field-bg: rgba(255,255,255,.6); --sheet-a: linear-gradient(180deg,#fff,#ffeef6); --sheet-b: linear-gradient(180deg,#f3f0ff,#fff); --sheet-c: radial-gradient(circle at 50% 45%,#fff 0 40%,#ffe6f2 75%); --ink: #3b2140; --ink2: #6e4d73; --pop: #ff4f9a; --pop2: #6fc3ff; --solid: #fff2f8; --floor: rgba(255,255,255,.55);
+  background: radial-gradient(circle at 20% 15%, #fff 0 6%, transparent 7%), linear-gradient(170deg, #ffd6ec 0%, #e8d4ff 48%, #c9e9ff 100%); }
+.th-neon { --chip-bg: #241a4a; --chip-ink: #f7f2ff; --chip-soft: rgba(46,242,255,.16); --field-bg: rgba(255,255,255,.1); --sheet-a: linear-gradient(180deg,#140f30,#2a1650); --sheet-b: linear-gradient(180deg,#0d0a24,#1a1240); --sheet-c: radial-gradient(circle at 50% 45%,#2a1650 0 40%,#0d0a24 75%); --ink: #f7f2ff; --ink2: #c9b8ff; --pop: #ff3fb0; --pop2: #2ef2ff; --solid: #1c1633; --floor: rgba(46,242,255,.35);
+  background: radial-gradient(ellipse at 50% 120%, #3a1d6e 0%, transparent 60%), linear-gradient(180deg, #0d0a24 0%, #1a1240 100%); }
+.th-sakura { --chip-bg: #fffafb; --chip-ink: #3d2a2f; --chip-soft: rgba(255,255,255,.6); --field-bg: rgba(255,255,255,.65); --sheet-a: linear-gradient(180deg,#fff,#fde3ea); --sheet-b: linear-gradient(180deg,#f2f8ef,#fff); --sheet-c: radial-gradient(circle at 50% 45%,#fff 0 40%,#fbd0dc 75%); --ink: #3d2a2f; --ink2: #7a5a61; --pop: #f0679a; --pop2: #74b88a; --solid: #fff5f6; --floor: rgba(255,255,255,.6);
+  background: linear-gradient(180deg, #fde3ea 0%, #fff4ec 55%, #e4f3e2 100%); }
+.th-christmas { --chip-bg: #fffaf2; --chip-ink: #3a1414; --chip-soft: rgba(255,250,242,.6); --field-bg: rgba(255,250,242,.7); --sheet-a: linear-gradient(180deg,#fffaf2,#f6e1d6); --sheet-b: linear-gradient(180deg,#eaf3ea,#fffaf2); --sheet-c: radial-gradient(circle at 50% 45%,#fffaf2 0 40%,#e9c9b8 75%);
+  --ink: #3a1414; --ink2: #6b3b33; --pop: #c8283c; --pop2: #2f8a55; --solid: #fffaf2; --floor: rgba(255,255,255,.6);
+  background: radial-gradient(circle at 80% 12%, #ffe9a8 0 5%, transparent 6%), linear-gradient(180deg, #7a1b26 0%, #b23a3f 45%, #f2e6d8 100%); }
+.th-newyear { --chip-bg: #fffdf7; --chip-ink: #3a1a14; --chip-soft: rgba(255,253,247,.6); --field-bg: rgba(255,253,247,.7); --sheet-a: linear-gradient(180deg,#fffdf7,#fbe3d9); --sheet-b: linear-gradient(180deg,#fff7e0,#fffdf7); --sheet-c: radial-gradient(circle at 50% 45%,#fffdf7 0 40%,#f3c9b8 75%);
+  --ink: #3a1a14; --ink2: #7a4a30; --pop: #d23a2a; --pop2: #c99a2e; --solid: #fffdf7; --floor: rgba(255,255,255,.6);
+  background: radial-gradient(circle at 50% 22%, #ffffff 0 12%, transparent 13%), linear-gradient(180deg, #f7d9c9 0%, #fff4e6 55%, #f2e2c4 100%); }
+.th-seasonal { --chip-bg: #ffffff; --chip-ink: #1f2b45; --chip-soft: rgba(255,255,255,.6); --field-bg: rgba(255,255,255,.65); --sheet-a: linear-gradient(180deg,#fff,#e6effc); --sheet-b: linear-gradient(180deg,#eef4fd,#fff); --sheet-c: radial-gradient(circle at 50% 45%,#fff 0 40%,#d3e3f8 75%); --ink: #1f2b45; --ink2: #50607f; --pop: #e8457a; --pop2: #8fc7ff; --solid: #f2f6fd; --floor: rgba(255,255,255,.7);
+  background: linear-gradient(180deg, #a9c8f2 0%, #dbe8fb 55%, #ffffff 100%); }
+
+/* glass renderings */
+.gl { border-radius: 22px; color: var(--ink); }
+.gm-liquid .gl { background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(14px) saturate(1.9); backdrop-filter: blur(14px) saturate(1.9);
+  border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 1px rgba(255,255,255,.85), inset 0 -2px 6px rgba(255,255,255,.18), 0 8px 22px rgba(30,0,40,.16); }
+.gm-metal .gl { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.10) 45%, rgba(255,255,255,.18));
+  -webkit-backdrop-filter: blur(9px) saturate(1.3); backdrop-filter: blur(9px) saturate(1.3);
+  border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 6px 16px rgba(30,0,40,.14); }
+.gm-solid .gl { background: var(--solid); border: 1.5px solid var(--ink2); box-shadow: none; }
+.gm-contrast .gl { background: var(--solid); border: 2.5px solid var(--ink); box-shadow: none; font-weight: 800; }
+.gm-contrast .mini { color: var(--ink); }
+.gm-contrast .gl.prom { border-color: var(--ink); }
+.th-neon.gm-liquid .gl, .th-neon.gm-metal .gl { background-color: rgba(30,20,70,.35); border-color: rgba(200,180,255,.45); }
+.gl.prom { background: var(--pop) !important; color: #fff; border-color: rgba(255,255,255,.6); }
+.gm-solid .gl.prom { border-color: var(--pop); }
+
+/* scene and people */
+.scene { position: absolute; inset: 0; }
+.deco { position: absolute; inset: 0; pointer-events: none; }
+.floor { position: absolute; left: 0; right: 0; height: 18%; bottom: 0; background: linear-gradient(180deg, var(--floor), transparent); }
+.row { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-end; }
+.ppl { position: relative; flex: 0 0 auto; }
+.ppl svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ppl.talk::after { content: ""; position: absolute; inset: 10% 8% 0; border-radius: 50% 50% 30% 30%; box-shadow: 0 0 18px 6px rgba(255,240,120,.75); z-index: -1; }
+.ppl.weak svg { filter: grayscale(.8) blur(1.4px); opacity: .55; }
+.nametag { position: absolute; left: 50%; transform: translateX(-50%); top: -6px; font: 800 9px var(--body); padding: 1px 7px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-ink); border: 1.5px solid var(--pop); white-space: nowrap; }
+
+/* UI atoms inside screens */
+.abs { position: absolute; }
+.pad { padding: 10px 12px; }
+.h-disp { font-family: var(--display); font-weight: 400; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 13px; padding: 11px 14px; text-align: center; }
+.mini { font-size: 10px; color: var(--ink2); }
+.pill { display: inline-flex; align-items: center; gap: 4px; font: 700 10px var(--body); padding: 4px 9px; border-radius: 999px; }
+.mic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+.mic.live::before { content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
+.seg-in { display: flex; gap: 3px; padding: 3px; border-radius: 999px; }
+.seg-in b { flex: 1; text-align: center; font-size: 10px; padding: 5px 0; border-radius: 999px; }
+.seg-in b.on { background: var(--pop); color: #fff; }
+.field { border-radius: 12px; padding: 8px 10px; font-size: 12px; background: var(--field-bg); color: var(--chip-ink); border: 1px solid var(--chip-soft); }
+.countdown { font-family: var(--display); font-size: 120px; line-height: 1; color: #fff; -webkit-text-stroke: 5px var(--pop); paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0,0,0,.12); }
+.flash { position: absolute; inset: 0; background: #fff; }
+.thumbs { display: flex; gap: 5px; }
+.thumb { flex: 1; aspect-ratio: 3 / 4; border-radius: 7px; overflow: hidden; position: relative; border: 2px solid rgba(255,255,255,.8); }
+.thumb.on { border-color: var(--pop); box-shadow: 0 0 0 2px var(--pop); }
+.thumb .who { position: absolute; right: 2px; top: 2px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; }
+.tools { display: flex; gap: 4px; justify-content: space-between; padding: 6px 8px; }
+.tool { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; }
+.tool.on { background: var(--pop); color: #fff; }
+.cursor { position: absolute; font: 800 9px var(--body); color: #fff; padding: 2px 6px; border-radius: 8px 8px 8px 2px; white-space: nowrap; }
+.timer { font-family: var(--display); font-size: 15px; padding: 5px 11px; }
+.sheet { background: #fff; border-radius: 6px; box-shadow: 0 10px 24px rgba(0,0,0,.2); position: relative; overflow: hidden; aspect-ratio: 2 / 3; }
+.sheet .shot { position: absolute; border-radius: 4px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.sheet .band { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 6%; color: #fff; font-family: var(--display); }
+.qr { display: grid; grid-template-columns: repeat(21, 1fr); width: 92px; aspect-ratio: 1; background: #fff; padding: 5px; border-radius: 8px; gap: 0; }
+.qr i { background: #241726; } .qr i.o { background: transparent; }
+.scrim { position: absolute; inset: 0; background: rgba(20,10,25,.35); }
+.weakline { position: absolute; left: 0; right: 0; height: 3px; background: repeating-linear-gradient(90deg, #ffcc00 0 6px, transparent 6px 10px); }
+@media (prefers-reduced-motion: no-preference) {
+  .anim-slide { animation: slide 2.4s ease-in-out infinite alternate; }
+  @keyframes slide { from { transform: translateY(-28%); } to { transform: translateY(0); } }
+}
+@media (max-width: 620px) { .dev.ipad, .dev.phoneL { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) { .bob { animation: bob 1.6s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-6%); } } .confetti i { animation: fall 2.6s linear infinite; } @keyframes fall { from { transform: translateY(-20px) rotate(0); } to { transform: translateY(520px) rotate(360deg); } } }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+.confetti i { position: absolute; top: 0; width: 7px; height: 11px; border-radius: 2px; }
+</style>
+
+<header class="top wrap">
+  <h1>Pirikura boards <span class="jp">ピリクラ</span></h1>
+  <p class="lede">The app has no light or dark mode: each theme pack sets every colour, so this page shows exactly what the app looks like. Every screen and state of the consolidated purikura spec, from choosing a mode to the album, for Solo, host and guest. Switch the device, language, glass rendering and theme pack at the top. Leave a comment on any board; nothing becomes UI code until you approve these.</p>
+</header>
+
+<div class="controls" role="region" aria-label="Board settings">
+  <div class="wrap">
+    <div class="ctl"><span id="l-dev">Device</span><div class="seg" role="group" aria-labelledby="l-dev" data-key="device">
+      <button type="button" data-v="phone" id="c-phone">iPhone</button><button type="button" data-v="phoneL" id="c-phoneL">iPhone landscape</button><button type="button" data-v="ipad" id="c-ipad">iPad</button><button type="button" data-v="padP" id="c-padP">iPad portrait</button></div></div>
+    <div class="ctl"><span id="l-lang">Language</span><div class="seg" role="group" aria-labelledby="l-lang" data-key="lang">
+      <button type="button" data-v="en" id="c-en">English</button><button type="button" data-v="ja" id="c-ja">日本語</button></div></div>
+    <div class="ctl"><span id="l-glass">Glass</span><div class="seg" role="group" aria-labelledby="l-glass" data-key="glass">
+      <button type="button" data-v="liquid" id="c-liquid">Liquid Glass (iOS 26)</button><button type="button" data-v="metal" id="c-metal">Metal fallback (iOS 17–25)</button><button type="button" data-v="solid" id="c-solid">Reduce Transparency</button><button type="button" data-v="contrast" id="c-contrast">Increase Contrast</button></div></div>
+    <div class="ctl"><span id="l-theme">Theme pack</span><div class="seg" role="group" aria-labelledby="l-theme" data-key="theme">
+      <button type="button" data-v="kawaii" id="c-kawaii">Kawaii pastel</button><button type="button" data-v="neon" id="c-neon">Neon night</button><button type="button" data-v="sakura" id="c-sakura">Sakura</button><button type="button" data-v="seasonal" id="c-seasonal">Winter</button><button type="button" data-v="christmas" id="c-christmas">Christmas</button><button type="button" data-v="newyear" id="c-newyear">New Year</button></div></div>
+  </div>
+  <div class="wrap"><nav class="jump" id="jump" aria-label="Journey steps"></nav></div>
+</div>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+  <strong>How to review</strong>
+  <ul>
+    <li>Comment on a board to ask for a change. A board with no comments counts as approved when you say so in the chat.</li>
+    <li>People in the scenes are drawn stand-ins for real cut-outs. Each phone sends only its owner's cut-out; nobody's room is ever shown to the others.</li>
+    <li>The Metal fallback is drawn with the same shapes and motion as Liquid Glass, measured on the phone in the spike app. Reduce Transparency and Increase Contrast use solid fills.</li>
+    <li>The sheet is always portrait 2:3 with one hero, two medium and three small shots plus a title band. It is never a strip or a uniform grid.</li>
+  </ul>
+</footer>
+
+<script>
+(() => {
+  const state = { device: "phone", lang: "en", glass: "liquid", theme: "kawaii" };
+  try { const saved = JSON.parse(localStorage.getItem("pirikura-boards") || "{}"); Object.assign(state, saved); } catch (e) {}
+
+  // ---------- strings ----------
+  const S = {
+    en: {
+      solo: "Solo", together: "Shoot Together", start: "Start a booth", join: "Join a booth", soloSub: "Just you, no network",
+      togetherSub: "Friends on their own phones", theme: "Theme", beauty: "Beauty", name: "Your name",
+      off: "Off", natural: "Natural", kawaii: "Kawaii", max: "Max", invite: "Invite friends", startShoot: "Start the shoot",
+      code: "Join code", copy: "Copy link", waiting: "Waiting for friends", imIn: "I'm in", enterCode: "Enter code", scan: "Scan QR",
+      nearby: "Nearby booths", booth: "Aoi's booth", micTitle: "Let friends hear you?", micBody: "Your voice goes live to the booth and is never recorded.",
+      allow: "Turn on microphone", listen: "Join listening only", pose: "Pose", of: "of", heart: "Heart hands", peace: "Peace sign",
+      halfHeart: "Half a heart with your neighbour", closer: "move closer", higher: "hold your phone higher", nice: "Cute!", redo: "Redo",
+      redoLeft: "1 redo left", next: "Next pose", rakugaki: "Rakugaki", pens: "Pens", text: "Text", stickers: "Stickers", emoji: "Emoji",
+      genmoji: "Genmoji", threeD: "3D", tags: "Name tags", bg: "Background", onShot: "on shot", extend: "+30 s", lockWarn: "Pens down in",
+      chooseSheet: "Choose your sheet", hero: "Hero shot", tplA: "Spotlight", tplB: "Side by side", tplC: "Centre stage", done: "Done",
+      printing: "Printing…", save: "Save to Photos", share: "Share", print: "Print 4×6", animated: "Animated", album: "Album",
+      reopen: "Reopen", delete: "Delete", weak: "Hana's connection is slow", catchUp: "Hana will appear when her picture arrives",
+      hostGone: "Waiting for Aoi to come back", hostEnd: "If Aoi isn't back, the booth ends and you keep every finished shot.",
+      micOff: "Listening only", sameRoom: "Mei is in the same room: voice between you is off", camDenied: "Pirikura needs the camera to take your photos.",
+      openSettings: "Open Settings", left: "Sora left the booth", leftBody: "Later shots are taken without Sora.", ok: "OK",
+      mute: "Mute", muted: "Muted", listening: "listening", you: "You", people: "people", sixShots: "6 shots", timeLeft: "time left",
+      lowStorage: "Not enough space to save your sheet", freeUp: "Free up about 40 MB, then try again.", tryAgain: "Try again",
+      rejoin: "Welcome back, Mei. Your stickers are still here.", dateTitle: "BEST DAY", sheetTitle: "Sheet",
+      soloStart: "Start", hostMute: "Mute Ren", poseNote: "say チーズ!"
+    },
+    ja: {
+      solo: "ひとりで", together: "みんなで撮る", start: "ブースをつくる", join: "ブースに入る", soloSub: "ひとりで、ネット不要",
+      togetherSub: "それぞれのスマホで一緒に", theme: "テーマ", beauty: "美肌", name: "なまえ",
+      off: "オフ", natural: "ナチュラル", kawaii: "カワイイ", max: "MAX", invite: "友だちを招待", startShoot: "撮影スタート",
+      code: "参加コード", copy: "リンクをコピー", waiting: "友だちを待っています", imIn: "参加する", enterCode: "コードを入力", scan: "QRを読み取る",
+      nearby: "近くのブース", booth: "あおいのブース", micTitle: "声をみんなに届けますか？", micBody: "声はブースの中だけで流れ、録音はされません。",
+      allow: "マイクをオンにする", listen: "聞くだけで参加", pose: "ポーズ", of: "/", heart: "ハートの手", peace: "ピース",
+      halfHeart: "となりの人とハートを半分ずつ", closer: "もう少し近づいて", higher: "スマホをもう少し上に", nice: "かわいい！", redo: "撮り直し",
+      redoLeft: "撮り直しあと1回", next: "次のポーズ", rakugaki: "らくがき", pens: "ペン", text: "文字", stickers: "スタンプ", emoji: "絵文字",
+      genmoji: "ジェン文字", threeD: "3D", tags: "名前タグ", bg: "背景", onShot: "枚目", extend: "+30秒", lockWarn: "ペンを置くまで",
+      chooseSheet: "シートを選ぼう", hero: "メインの1枚", tplA: "スポットライト", tplB: "サイドバイサイド", tplC: "センターステージ", done: "決定",
+      printing: "プリント中…", save: "写真に保存", share: "共有", print: "4×6でプリント", animated: "動くシート", album: "アルバム",
+      reopen: "ひらく", delete: "削除", weak: "はなの通信が遅れています", catchUp: "写真が届いたら、はなが入ります",
+      hostGone: "あおいが戻るのを待っています", hostEnd: "戻らない場合はブースを終了し、撮れた写真はすべて残ります。",
+      micOff: "聞くだけ", sameRoom: "めいは同じ部屋にいます：ふたりの間の音声はオフ", camDenied: "写真を撮るにはカメラへのアクセスが必要です。",
+      openSettings: "設定をひらく", left: "そらがブースを出ました", leftBody: "このあとの写真はそらなしで撮ります。", ok: "OK",
+      mute: "ミュート", muted: "ミュート中", listening: "聞くだけ", you: "あなた", people: "人", sixShots: "6枚", timeLeft: "のこり",
+      lowStorage: "シートを保存する空きがありません", freeUp: "40MBほど空けてから、もう一度お試しください。", tryAgain: "もう一度",
+      rejoin: "おかえり、めい。スタンプはそのままです。", dateTitle: "さいこうの日", sheetTitle: "シート",
+      soloStart: "スタート", hostMute: "れんをミュート", poseNote: "チーズ！"
+    }
+  };
+  const NAMES = { en: ["Aoi", "Mei", "Ren", "Hana", "Sora", "Yuki"], ja: ["あおい", "めい", "れん", "はな", "そら", "ゆき"] };
+  const COLORS = ["#ff4f9a", "#6f7dff", "#16b39a", "#ff9f1c", "#9b5de5", "#2ab7f5"];
+  const t = k => S[state.lang][k] ?? S.en[k];
+  const nm = i => NAMES[state.lang][i];
+
+  // ---------- drawing helpers ----------
+  const SKIN = ["#f6d3bd", "#e9b996", "#f3c9a8", "#c98e6b", "#f8dcc8", "#dcaa86"];
+  const HAIR = ["#2b1b17", "#5a3424", "#121212", "#7b4a2a", "#3a2a5a", "#1f1f2e"];
+  const TOP = ["#ff8fc2", "#8fb6ff", "#7fe0c2", "#ffd27f", "#c7a2ff", "#9ee3ff"];
+  function person(i, pose = "peace", fx = "") {
+    const s = SKIN[i % 6], h = HAIR[i % 6], c = TOP[i % 6];
+    const hairStyle = [
+      `<path d="M22 40 Q24 12 50 12 Q76 12 78 40 L80 70 Q74 54 70 44 Q50 34 30 44 Q26 54 20 70 Z" fill="${h}"/>`,
+      `<path d="M24 42 Q26 14 50 13 Q74 14 76 42 Q66 30 50 30 Q34 30 24 42 Z" fill="${h}"/><circle cx="50" cy="9" r="8" fill="${h}"/>`,
+      `<path d="M25 40 Q27 15 50 15 Q73 15 75 40 Q70 28 50 26 Q30 28 25 40 Z" fill="${h}"/>`,
+      `<path d="M21 44 Q22 13 50 12 Q78 13 79 44 L82 88 Q74 70 72 46 Q50 32 28 46 Q26 70 18 88 Z" fill="${h}"/>`,
+      `<path d="M24 40 Q26 14 50 14 Q74 14 76 40 Q60 26 40 32 Q30 34 24 40 Z" fill="${h}"/><circle cx="24" cy="30" r="7" fill="${h}"/><circle cx="76" cy="30" r="7" fill="${h}"/>`,
+      `<path d="M23 42 Q24 13 50 13 Q76 13 77 42 Q64 24 50 24 Q36 24 23 42 Z" fill="${h}"/>`
+    ][i % 6];
+    const hands = {
+      peace: `<g fill="${s}"><rect x="74" y="74" width="7" height="22" rx="3.5" transform="rotate(-12 77 85)"/><rect x="82" y="75" width="7" height="21" rx="3.5" transform="rotate(10 85 85)"/><circle cx="80" cy="98" r="8"/></g>`,
+      heart: `<path d="M50 92 C36 80 34 70 42 66 C47 64 50 68 50 71 C50 68 53 64 58 66 C66 70 64 80 50 92 Z" fill="none" stroke="${s}" stroke-width="7" stroke-linejoin="round"/>`,
+      wave: `<g fill="${s}"><circle cx="84" cy="70" r="9"/><rect x="80" y="74" width="8" height="26" rx="4" transform="rotate(15 84 87)"/></g>`,
+      half: `<path d="M84 94 C70 84 70 72 78 68 C83 66 86 70 86 73" fill="none" stroke="${s}" stroke-width="7" stroke-linecap="round"/>`,
+      surprise: `<g fill="${s}"><circle cx="24" cy="64" r="8"/><circle cx="76" cy="64" r="8"/></g>`
+    }[pose] || "";
+    const mouth = pose === "surprise" ? `<ellipse cx="50" cy="53" rx="4" ry="5" fill="#b0374f"/>` : `<path d="M43 51 Q50 57 57 51" stroke="#b0374f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 100 140" aria-hidden="true">
+      <g stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">
+        <path d="M14 140 Q16 96 50 92 Q84 96 86 140 Z" fill="${c}"/>
+        <rect x="42" y="66" width="16" height="16" rx="6" fill="${s}"/>
+        <ellipse cx="50" cy="42" rx="25" ry="28" fill="${s}"/>
+      </g>
+      ${hairStyle}
+      <ellipse cx="41" cy="43" rx="3.4" ry="4.2" fill="#2a1b22"/><ellipse cx="59" cy="43" rx="3.4" ry="4.2" fill="#2a1b22"/>
+      <circle cx="42" cy="41.5" r="1.2" fill="#fff"/><circle cx="60" cy="41.5" r="1.2" fill="#fff"/>
+      <ellipse cx="35" cy="51" rx="5" ry="3" fill="#ff9bb8" opacity=".55"/><ellipse cx="65" cy="51" rx="5" ry="3" fill="#ff9bb8" opacity=".55"/>
+      ${mouth}${hands}${fxArt(fx)}
+    </svg>`;
+  }
+  function fxArt(fx) {
+    if (fx === "bunny") return `<g stroke="#fff" stroke-width="3" paint-order="stroke"><ellipse cx="36" cy="4" rx="7" ry="18" fill="#fff" transform="rotate(-12 36 14)"/><ellipse cx="64" cy="4" rx="7" ry="18" fill="#fff" transform="rotate(12 64 14)"/></g><ellipse cx="36" cy="5" rx="3.5" ry="12" fill="#ffb3cf" transform="rotate(-12 36 14)"/><ellipse cx="64" cy="5" rx="3.5" ry="12" fill="#ffb3cf" transform="rotate(12 64 14)"/>`;
+    if (fx === "cat") return `<path d="M26 20 L30 0 L42 14 Z M74 20 L70 0 L58 14 Z" fill="#2a1b22" stroke="#fff" stroke-width="3" paint-order="stroke"/><g stroke="#2a1b22" stroke-width="1.2"><line x1="22" y1="50" x2="36" y2="52"/><line x1="22" y1="56" x2="36" y2="55"/><line x1="78" y1="50" x2="64" y2="52"/><line x1="78" y1="56" x2="64" y2="55"/></g>`;
+    if (fx === "sparkle") return `<g fill="#fff"><path d="M30 34 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z"/><path d="M71 30 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z"/></g><ellipse cx="41" cy="43" rx="4.6" ry="5.4" fill="none" stroke="#7ad7ff" stroke-width="1.4"/><ellipse cx="59" cy="43" rx="4.6" ry="5.4" fill="none" stroke="#7ad7ff" stroke-width="1.4"/>`;
+    return "";
+  }
+
+  // Piri, the booth's own original mascot: a marshmallow with a camera-lens star.
+  function mascot(pose = "wave", size = 60) {
+    const arms = {
+      heart: `<path d="M50 6 C38 -4 30 6 38 12 C42 15 48 14 50 10 C52 14 58 15 62 12 C70 6 62 -4 50 6 Z" fill="#ff4f9a" stroke="#fff" stroke-width="2"/><path d="M22 52 Q20 30 38 14 M78 52 Q80 30 62 14" stroke="#ffd0e4" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+      peace: `<path d="M80 54 Q92 40 88 26" stroke="#ffd0e4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 26 l-4 -12 M90 25 l2 -12" stroke="#ffd0e4" stroke-width="4" stroke-linecap="round"/><path d="M20 60 Q12 66 14 74" stroke="#ffd0e4" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+      wave: `<path d="M80 54 Q94 44 90 30" stroke="#ffd0e4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 60 Q12 66 14 74" stroke="#ffd0e4" stroke-width="7" fill="none" stroke-linecap="round"/>`
+    }[pose] || "";
+    return `<svg class="bob" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">
+      ${arms}<path d="M18 62 Q14 24 50 22 Q86 24 82 62 Q82 92 50 92 Q18 92 18 62 Z" fill="#fff4fa" stroke="#ff8fc2" stroke-width="3"/>
+      <circle cx="50" cy="22" r="7" fill="#6fc3ff" stroke="#fff" stroke-width="2"/><circle cx="50" cy="22" r="3" fill="#fff"/>
+      <ellipse cx="39" cy="58" rx="4" ry="5" fill="#2a1b22"/><ellipse cx="61" cy="58" rx="4" ry="5" fill="#2a1b22"/><circle cx="40" cy="56" r="1.4" fill="#fff"/><circle cx="62" cy="56" r="1.4" fill="#fff"/>
+      <ellipse cx="30" cy="68" rx="6" ry="3.5" fill="#ff9bb8" opacity=".7"/><ellipse cx="70" cy="68" rx="6" ry="3.5" fill="#ff9bb8" opacity=".7"/><path d="M45 68 Q50 73 55 68" stroke="#2a1b22" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  const confetti = () => `<div class="confetti">${Array.from({ length: 22 }, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${["#ff4f9a", "#6fc3ff", "#ffd23f", "#7cff6b", "#c7a2ff"][k % 5]};animation-delay:-${(k * 0.37) % 2.6}s;transform:translateY(${(k * 53) % 400}px) rotate(${k * 40}deg)"></i>`).join("")}</div>`;
+  const musicChip = () => `<span class="gl pill">♪ ${state.lang === "ja" ? "BGM" : "Music"}</span>`;
+
+  function decoFor(theme, scale = 1) {
+    const sz = n => n * scale;
+    if (theme === "neon") return `<svg class="deco" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M8 40 L22 40 L22 60" stroke="#2ef2ff" stroke-width=".8" fill="none" opacity=".8"/>
+      <path d="M92 30 L78 30 L78 52" stroke="#ff3fb0" stroke-width=".8" fill="none" opacity=".8"/>
+      <circle cx="50" cy="38" r="${sz(14)}" stroke="#ff3fb0" stroke-width=".9" fill="none" opacity=".7"/>
+      <path d="M0 150 L100 150" stroke="#2ef2ff" stroke-width=".6" opacity=".6"/></svg>`;
+    if (theme === "sakura") return `<svg class="deco" viewBox="0 0 100 200" aria-hidden="true">
+      ${[[12,20],[80,28],[30,60],[70,70],[88,110],[8,120],[55,16]].map(([x,y],k)=>`<g transform="translate(${x} ${y}) rotate(${k*37})" fill="#f7a6c1" opacity=".85">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-3" rx="2" ry="3.2" transform="rotate(${a})"/>`).join("")}<circle r="1" fill="#fff6a8"/></g>`).join("")}</svg>`;
+    if (theme === "christmas") return `<svg class="deco" viewBox="0 0 100 200" aria-hidden="true">
+      ${[[10,18],[85,22],[40,10],[66,46],[20,70],[90,80]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width=".7">${[0,60,120].map(a=>`<line x1="-3" y1="0" x2="3" y2="0" transform="rotate(${a})"/>`).join("")}</g>`).join("")}
+      <path d="M88 120 l6 14 h-12 z M88 112 l8 16 h-16 z" fill="#2f8a55"/><circle cx="88" cy="110" r="1.6" fill="#ffd23f"/></svg>`;
+    if (theme === "newyear") return `<svg class="deco" viewBox="0 0 100 200" aria-hidden="true">
+      <circle cx="50" cy="44" r="11" fill="#d23a2a" opacity=".85"/>
+      ${[[14,24],[84,30],[22,80],[80,92]].map(([x,y],k)=>`<g transform="translate(${x} ${y}) rotate(${k*30})" fill="#e86a8a">${[0,72,144,216,288].map(a=>`<circle cx="0" cy="-2.6" r="2" transform="rotate(${a})"/>`).join("")}<circle r="1" fill="#ffd23f"/></g>`).join("")}</svg>`;
+    if (theme === "seasonal") return `<svg class="deco" viewBox="0 0 100 200" aria-hidden="true">
+      ${[[10,18],[85,22],[40,10],[66,46],[20,70],[90,80],[52,90]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width=".7" opacity=".95">${[0,60,120].map(a=>`<line x1="-3.5" y1="0" x2="3.5" y2="0" transform="rotate(${a})"/>`).join("")}</g>`).join("")}</svg>`;
+    return `<svg class="deco" viewBox="0 0 100 200" aria-hidden="true">
+      ${[[12,24,"#ff8fc2"],[84,30,"#8fb6ff"],[24,72,"#ffd27f"],[78,84,"#ff8fc2"],[50,14,"#c7a2ff"]].map(([x,y,c])=>`<path transform="translate(${x} ${y}) scale(.5)" d="M0 6 C-8 0 -6 -6 -2 -6 C0 -6 0 -4 0 -3 C0 -4 0 -6 2 -6 C6 -6 8 0 0 6 Z" fill="${c}"/>`).join("")}
+      ${[[30,30],[68,18],[90,60]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8 Z" fill="#fff"/>`).join("")}</svg>`;
+  }
+
+  // A composited scene: people on one floor line, back row smaller, theme background behind.
+  function scene(people, opts = {}) {
+    const n = people.length;
+    const bottom = opts.bottom ?? 14;
+    const w = opts.width ?? (n === 1 ? 62 : n === 2 ? 44 : n <= 4 ? 33 : 27);
+    const front = n > 3 ? people.slice(Math.ceil(n / 2)) : people;
+    const back = n > 3 ? people.slice(0, Math.ceil(n / 2)) : [];
+    const one = (p, width, overlap) => `<div class="ppl${p.talk ? " talk" : ""}${p.weak ? " weak" : ""}" style="width:${width}%;margin:0 -${overlap}%">
+      ${person(p.i, p.pose, p.fx)}${p.tag ? `<span class="nametag" style="border-color:${COLORS[p.i]}">${nm(p.i)}</span>` : ""}</div>`;
+    return `<div class="scene">${decoFor(state.theme)}<div class="floor"></div>
+      ${back.length ? `<div class="row" style="bottom:${bottom + 15}%">${back.map(p => one(p, w * .82, 2)).join("")}</div>` : ""}
+      <div class="row" style="bottom:${bottom}%">${front.map(p => one(p, w, 2)).join("")}</div></div>`;
+  }
+
+  function qr() {
+    let seed = 7, cells = "";
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+      const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      let on;
+      if (finder) { const fx = x > 13 ? x - 14 : x, fy = y > 13 ? y - 14 : y; on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+      else on = rnd() > .52;
+      cells += `<i class="${on ? "" : "o"}"></i>`;
+    }
+    return `<div class="qr" aria-label="QR code">${cells}</div>`;
+  }
+
+  const sb = () => `<div class="sb"><span>9:41</span><span>●●● ⌁ ▮</span></div>`;
+  const glassCls = () => `gm-${state.glass}`;
+  // Wide layouts (iPad landscape, iPhone landscape) put tools at the side; tall ones (iPhone, iPad portrait) stack them.
+  const isPad = () => state.device === "ipad" || state.device === "phoneL";
+
+  function micBtn(on = true, extra = "") {
+    return `<div class="gl mic ${on ? "live" : ""}" style="position:relative;${extra}" aria-label="${on ? t("mute") : t("muted")}">${on ? "🎙" : "🔇"}</div>`;
+  }
+
+  // ---------- shot thumbnails & sheets ----------
+  const SHOTS = [
+    { people: [0, 1, 2, 3], pose: "peace", bg: 0 }, { people: [0, 1, 2, 3], pose: "heart", bg: 1 }, { people: [1, 2], pose: "half", bg: 2 },
+    { people: [0, 3], pose: "surprise", bg: 3 }, { people: [0, 1, 2, 3], pose: "wave", bg: 0 }, { people: [2, 3, 0], pose: "peace", bg: 1 }
+  ];
+  const SHOT_BG = {
+    kawaii: ["linear-gradient(160deg,#ffd6ec,#c9e9ff)", "linear-gradient(160deg,#e8d4ff,#ffe3f1)", "linear-gradient(160deg,#fff0b8,#ffc6e0)", "linear-gradient(160deg,#c9f2e6,#d9d4ff)"],
+    neon: ["linear-gradient(160deg,#1a1240,#3a1d6e)", "linear-gradient(160deg,#0d0a24,#14305a)", "linear-gradient(160deg,#2a0d3a,#0d0a24)", "linear-gradient(160deg,#102a3a,#2a0d3a)"],
+    sakura: ["linear-gradient(160deg,#fde3ea,#e4f3e2)", "linear-gradient(160deg,#fff4ec,#fbd0dc)", "linear-gradient(160deg,#e9f5e3,#fde3ea)", "linear-gradient(160deg,#fbd0dc,#fff)"],
+    christmas: ["linear-gradient(160deg,#7a1b26,#f2e6d8)", "linear-gradient(160deg,#2f8a55,#eaf3ea)", "linear-gradient(160deg,#b23a3f,#ffe9a8)", "linear-gradient(160deg,#f2e6d8,#c8283c)"],
+    newyear: ["linear-gradient(160deg,#f7d9c9,#fff4e6)", "linear-gradient(160deg,#fff7e0,#d23a2a)", "linear-gradient(160deg,#f2e2c4,#fffdf7)", "linear-gradient(160deg,#fbe3d9,#c99a2e)"],
+    seasonal: ["linear-gradient(160deg,#a9c8f2,#ffffff)", "linear-gradient(160deg,#dbe8fb,#c2d6f5)", "linear-gradient(160deg,#ffffff,#a9c8f2)", "linear-gradient(160deg,#c9dcf7,#eef4fd)"]
+  };
+  function shotArt(k, decorated = true) {
+    const s = SHOTS[k];
+    const ppl = s.people.map(i => ({ i, pose: s.pose }));
+    const marks = decorated ? `<svg class="deco" viewBox="0 0 100 133" aria-hidden="true" style="z-index:2">
+      <path d="M8 18 q10 -8 18 0 t18 0" stroke="#ff4f9a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <text x="62" y="20" font-family="Mochiy Pop One, sans-serif" font-size="11" fill="#fff" stroke="#ff4f9a" stroke-width="2.2" paint-order="stroke">${k % 2 ? "LOVE" : "BFF"}</text>
+      <path transform="translate(86 112) scale(.7)" d="M0 6 C-8 0 -6 -6 -2 -6 C0 -6 0 -4 0 -3 C0 -4 0 -6 2 -6 C6 -6 8 0 0 6 Z" fill="#ff4f9a"/></svg>` : "";
+    return `<div style="position:absolute;inset:0;background:${SHOT_BG[state.theme][s.bg]}">${scene(ppl, { bottom: 0, width: ppl.length <= 2 ? 50 : 34 })}${marks}</div>`;
+  }
+
+  function sheet(tpl, hero = 1, names = [0, 1, 2, 3]) {
+    const order = [hero, ...[0, 1, 2, 3, 4, 5].filter(i => i !== hero)];
+    const band = `${t("dateTitle")} · 2026.11.27 · ${names.map(nm).join(" ")}`;
+    const shot = (k, css) => `<div class="shot" style="${css}">${shotArt(k)}</div>`;
+    if (tpl === "A") return `<div class="sheet" style="background:var(--sheet-a)">
+      ${shot(order[0], "left:5%;top:4%;width:90%;height:44%")}
+      ${shot(order[1], "left:5%;top:50%;width:44%;height:22%")}${shot(order[2], "left:51%;top:50%;width:44%;height:22%")}
+      ${shot(order[3], "left:5%;top:74%;width:28.6%;height:14%")}${shot(order[4], "left:35.7%;top:74%;width:28.6%;height:14%")}${shot(order[5], "left:66.4%;top:74%;width:28.6%;height:14%")}
+      <div class="band" style="top:90%;height:10%;background:var(--pop);font-size:9px">${band}</div></div>`;
+    if (tpl === "B") return `<div class="sheet" style="background:var(--sheet-b)">
+      <div class="band" style="top:0;height:9%;background:var(--pop2);font-size:9px;color:#1b1030">${band}</div>
+      ${shot(order[0], "left:4%;top:11%;width:56%;height:56%")}
+      ${shot(order[1], "left:62%;top:11%;width:34%;height:27%")}${shot(order[2], "left:62%;top:40%;width:34%;height:27%")}
+      ${shot(order[3], "left:4%;top:70%;width:29.5%;height:26%")}${shot(order[4], "left:35.2%;top:70%;width:29.5%;height:26%")}${shot(order[5], "left:66.5%;top:70%;width:29.5%;height:26%")}</div>`;
+    return `<div class="sheet" style="background:var(--sheet-c)">
+      ${shot(order[1], "left:4%;top:4%;width:44%;height:17%")}${shot(order[2], "left:52%;top:4%;width:44%;height:17%")}
+      <div style="position:absolute;left:14%;top:23%;width:72%;height:45%;border-radius:8px;background:var(--pop);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pop)"></div>
+      ${shot(order[0], "left:16%;top:24.5%;width:68%;height:42%")}
+      ${shot(order[3], "left:4%;top:71%;width:29.5%;height:16%")}${shot(order[4], "left:35.2%;top:71%;width:29.5%;height:16%")}${shot(order[5], "left:66.5%;top:71%;width:29.5%;height:16%")}
+      <div class="band" style="top:89%;height:11%;background:linear-gradient(90deg,var(--pop),var(--pop2));font-size:9px">${band}</div></div>`;
+  }
+
+  // ---------- decorating flow helpers ----------
+  const L = (en, ja) => state.lang === "ja" ? ja : en;
+  const bear = () => `<svg viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%;overflow:visible">
+    <g stroke="#fff" stroke-width="5" paint-order="stroke"><circle cx="26" cy="24" r="13" fill="#c98a5a"/><circle cx="74" cy="24" r="13" fill="#c98a5a"/>
+    <ellipse cx="50" cy="72" rx="30" ry="26" fill="#c98a5a"/><circle cx="50" cy="44" r="27" fill="#d79a68"/></g>
+    <circle cx="26" cy="24" r="6" fill="#f0c3a0"/><circle cx="74" cy="24" r="6" fill="#f0c3a0"/><ellipse cx="50" cy="52" rx="11" ry="8" fill="#f0d2b4"/>
+    <circle cx="40" cy="40" r="3.2" fill="#2a1b22"/><circle cx="60" cy="40" r="3.2" fill="#2a1b22"/><ellipse cx="50" cy="49" rx="4" ry="3" fill="#2a1b22"/>
+    <path d="M44 56 Q50 61 56 56" stroke="#2a1b22" stroke-width="2" fill="none"/><path d="M38 74 h24" stroke="#ff8fc2" stroke-width="6" stroke-linecap="round"/></svg>`;
+  // The current shot as the canvas, with overlays placed in canvas percentages.
+  function canvasBox(extra = "", h) {
+    const box = isPad() ? "left:74px;right:150px;top:44px;bottom:60px" : `left:10px;right:10px;top:66px;height:${h ?? 46}%`;
+    return `<div class="abs" style="${box};border-radius:14px;overflow:hidden;border:3px solid #fff">${shotArt(1)}${extra}</div>`;
+  }
+  // A selected object: dashed frame, corner handles, rotate knob and the object toolbar.
+  function selected(x, y, w, h, inner, rot = 0, bar = true) {
+    const corner = p => `<span style="position:absolute;${p};width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--pop)"></span>`;
+    return `<div class="abs" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;transform:rotate(${rot}deg)">
+      <div style="position:absolute;inset:0;display:grid;place-items:center">${inner}</div>
+      <div style="position:absolute;inset:-4px;border:2px dashed #fff;border-radius:6px;box-shadow:0 0 0 1px var(--pop)"></div>
+      ${corner("left:-8px;top:-8px")}${corner("right:-8px;top:-8px")}${corner("left:-8px;bottom:-8px")}${corner("right:-8px;bottom:-8px")}
+      <span style="position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--pop);color:#fff;font-size:10px;display:grid;place-items:center">↻</span></div>
+      ${bar ? `<div class="abs gl" style="left:${Math.max(2, x - 6)}%;top:${Math.min(84, y + h + 6)}%;display:flex;gap:8px;padding:4px 9px;border-radius:999px;font:800 9px var(--body);white-space:nowrap">
+        <span>⬆︎ ${L("Front", "前へ")}</span><span>⬇︎ ${L("Back", "後ろへ")}</span><span>⧉ ${L("Copy", "複製")}</span><span>⇶ ${L("All shots", "全部に")}</span><span style="color:#e0315a">🗑 ${L("Delete", "削除")}</span></div>` : ""}`;
+  }
+  // The decorating screen with a bottom sheet (iPhone) or side sheet (iPad) holding the tool's panel.
+  function decorate(canvasExtra, panel, opts = {}) {
+    const sheet = isPad()
+      ? `<div class="abs gl" style="right:12px;top:44px;bottom:12px;width:44%;padding:10px;display:grid;gap:8px;align-content:start;z-index:4">${panel}</div>`
+      : `<div class="abs gl" style="left:8px;right:8px;bottom:10px;top:${opts.top ?? 57}%;padding:10px;display:grid;gap:8px;align-content:start;z-index:4">${panel}</div>`;
+    const box = isPad() ? "left:12px;right:52%;top:44px;bottom:12px" : `left:10px;right:10px;top:66px;height:${opts.h ?? 44}%`;
+    return `<div class="scene">${decoFor(state.theme)}</div>
+      <div class="abs gl timer" style="top:34px;left:12px">1:${opts.time ?? "28"}</div>
+      <div class="abs gl pill" style="top:38px;right:12px">${t("rakugaki")} · 2 / 6</div>
+      <div class="abs" style="${box};border-radius:14px;overflow:hidden;border:3px solid #fff">${shotArt(1)}${canvasExtra}</div>${sheet}`;
+  }
+  const tabs = (items, on) => `<div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px">${items.map((k, i) => `<b class="${i === on ? "on" : ""}">${k}</b>`).join("")}</div>`;
+  const step = (n, text) => `<div style="display:flex;gap:6px;align-items:flex-start;font-size:11px;font-weight:700"><span style="flex:none;width:17px;height:17px;border-radius:50%;background:var(--pop);color:#fff;display:grid;place-items:center;font-size:10px">${n}</span><span>${text}</span></div>`;
+  const PENS = () => [["#2ef2ff", L("Neon", "ネオン")], ["linear-gradient(45deg,#ffd23f,#ff8fc2,#8fb6ff)", L("Glitter", "ラメ")], ["#fff;outline:2px solid #ff4f9a", L("Outline", "ふちどり")], ["rgba(255,236,80,.8)", L("Highlighter", "蛍光")], ["#ddd", L("Eraser", "消しゴム")]];
+
+  const flows = {
+    draw1() {
+      return decorate("", `<div style="font-weight:800;font-size:12px">✏︎ ${t("pens")}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center">${PENS().map(([c, l], k) => `<div style="display:grid;gap:3px;justify-items:center"><span style="width:28px;height:28px;border-radius:50%;background:${c};${k === 0 ? "box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pop)" : ""}"></span><span class="mini" style="color:var(--ink)">${l}</span></div>`).join("")}</div>
+        <div class="mini">${L("Width", "太さ")}</div><div style="height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pop) 40%,rgba(255,255,255,.5) 40%)"></div>
+        <div style="display:flex;gap:6px">${["#ff4f9a", "#2ef2ff", "#ffd23f", "#7cff6b", "#b28cff", "#ffffff"].map((c, k) => `<span style="flex:1;height:20px;border-radius:7px;background:${c};${k === 1 ? "outline:2px solid var(--ink)" : ""}"></span>`).join("")}</div>
+        ${step(1, L("Tap ✏︎ in the tool tray", "ツールの ✏︎ をタップ"))}${step(2, L("Pick a pen, width and colour", "ペン・太さ・色をえらぶ"))}`);
+    },
+    draw2() {
+      return decorate(`<svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="z-index:3">
+          <path d="M10 70 C 20 50, 30 80, 42 60 S 60 40, 72 58" stroke="#2ef2ff" stroke-width="3" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 3px #2ef2ff)"/>
+          <path d="M14 24 C 24 16, 34 30, 46 20" stroke="url(#gl)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <defs><linearGradient id="gl"><stop offset="0" stop-color="#ffd23f"/><stop offset=".5" stop-color="#ff8fc2"/><stop offset="1" stop-color="#8fb6ff"/></linearGradient></defs></svg>
+          <span class="abs" style="left:70%;top:54%;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6);border:2px solid #fff"></span>`,
+        `${step(3, L("Draw on the photo with your finger; strokes appear on friends' phones as you draw", "指で写真に描く。描いた線はそのまま友だちの画面にも出ます"))}
+         <div style="display:flex;gap:6px"><span class="gl pill">↶ ${L("Undo", "戻す")}</span><span class="gl pill">↷ ${L("Redo", "やり直す")}</span><span class="mini" style="align-self:center">${L("Undo only takes back your own strokes", "戻せるのは自分の線だけ")}</span></div>`, { time: "21" });
+    },
+    draw3() {
+      return decorate(`<svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="z-index:3">
+          <path d="M12 76 C 22 60, 34 84, 48 64" stroke="#ff4f9a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M48 64 C 58 50, 66 70, 80 48" stroke="#ff4f9a" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>
+          <span class="abs" style="left:76%;top:30%;font-size:22px;transform:rotate(-35deg)">✏️</span>`,
+        `<div style="font-weight:800;font-size:12px">${L("Apple Pencil", "Apple Pencil")}</div>
+         ${step(4, L("Press harder for a thicker line; tilt to shade with the highlighter", "強く押すと太く、傾けると蛍光ペンでぼかせます"))}
+         ${step(5, L("Double-tap the Pencil to switch to the eraser", "Pencil をダブルタップで消しゴム"))}
+         <div class="mini">${L("On iPhone, line width comes from the slider.", "iPhoneでは太さはスライダーで決めます。")}</div>`, { time: "16" });
+    },
+    text1() {
+      return decorate(selected(22, 30, 56, 18, `<span style="font-family:Mochiy Pop One,sans-serif;font-size:15px;color:#fff;-webkit-text-stroke:3px var(--pop);paint-order:stroke fill;white-space:nowrap">${L("BFF forever", "ずっと友だち")}</span>`, -4, false),
+        `${tabs([L("Type", "入力"), L("Handwrite", "手書き")], 0)}
+         <div class="field">${L("BFF forever", "ずっと友だち")}<span style="opacity:.5">|</span></div>
+         <div style="display:flex;gap:4px;flex-wrap:wrap">${[L("Plain", "シンプル"), L("Bubble", "バブル"), L("Outline", "ふちどり"), L("Neon", "ネオン"), L("Stamp", "スタンプ")].map((s, k) => `<span class="pill" style="${k === 2 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${s}</span>`).join("")}</div>
+         ${step(1, L("Tap Aa, type in English or Japanese, or switch to Handwrite", "Aa をタップして入力。手書きにも切り替えられます"))}
+         ${step(2, L("Pick a purikura lettering style; the text lands on the shot, ready to move", "プリ文字のスタイルを選ぶと、写真の上に置かれます"))}`, { top: 58 });
+    },
+    emoji1() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 1)}
+         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:20px;text-align:center">${["😍", "🥰", "😜", "🤞", "✌️", "🫶", "💖", "✨", "🌸", "🍓", "🎀", "🐰"].map(e => `<span class="gl" style="border-radius:10px;padding:3px 0">${e}</span>`).join("")}</div>
+         ${step(1, L("Tap ♡ in the tool tray, then Emoji", "♡ をタップして「絵文字」"))}
+         ${step(2, L("Tap any emoji from the system keyboard: it lands in the middle of the shot you're on", "キーボードの絵文字をタップすると、今の写真の真ん中に置かれます"))}`);
+    },
+    emoji2() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 2)}
+         <div class="field" style="display:flex;justify-content:space-between"><span>✨ ${L("unicorn donut", "ユニコーンのドーナツ")}</span><span>↵</span></div>
+         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${["🦄🍩", "🍩✨", "🦄💗"].map((e, k) => `<span class="gl" style="border-radius:12px;padding:8px 0;text-align:center;font-size:20px;${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : ""}">${e}</span>`).join("")}</div>
+         ${step(3, L("Describe a Genmoji and pick one of the results", "ジェン文字を言葉で作って、ひとつ選ぶ"))}
+         <div class="mini">${L("Phones without Genmoji show emoji and your own stickers in this tab instead; the button is never dead.", "ジェン文字がない端末では、このタブに絵文字とマイステッカーが出ます。")}</div>`);
+    },
+    emoji3() {
+      return decorate(selected(54, 18, 26, 26, `<span style="font-size:34px">🦄</span>`, -10),
+        `${step(4, L("Drag to move, pinch to resize, twist to rotate", "ドラッグで移動、ピンチで拡大縮小、ひねって回転"))}
+         ${step(5, L("Use the bar for Front, Back, Copy or Delete", "バーで前へ・後ろへ・複製・削除"))}
+         <div class="mini">${L("Anyone in the booth can move or delete any object.", "ブースの誰でも、どのオブジェクトも動かせます。")}</div>`, { top: 66, h: 48 });
+    },
+    mine1() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 3)}
+         <div class="mini">${L("From your iPhone stickers", "iPhoneのステッカーから")}</div>
+         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${[0, 1, 2, 3].map(k => `<span class="gl" style="border-radius:12px;aspect-ratio:1;display:grid;place-items:center">${k === 0 ? `<span style="width:70%;height:70%">${bear()}</span>` : ["🐶", "🌻", "🍰"][k - 1] ? `<span style="font-size:22px">${["🐶", "🌻", "🍰"][k - 1]}</span>` : ""}</span>`).join("")}</div>
+         ${step(1, L("Mine shows the stickers you made in Photos or Messages, and objects you scanned earlier", "写真やメッセージで作ったステッカーと、前にスキャンしたものが出ます"))}`);
+    },
+    packs1() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 0)}
+         <div style="display:flex;gap:4px;flex-wrap:wrap">${[L("Hearts", "ハート"), L("Sparkles", "キラキラ"), L("Bubbles", "ふきだし"), L("Frames", "フレーム"), L("Date", "日付")].map((s, k) => `<span class="pill" style="${k === 1 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${s}</span>`).join("")}</div>
+         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:20px;text-align:center">${["✨", "💫", "⭐️", "🌟", "✦", "❇︎", "✧", "☆", "💥", "🔆"].map((e, k) => `<span class="gl" style="border-radius:10px;padding:3px 0;position:relative">${e}${k % 3 === 0 ? `<b style="position:absolute;right:1px;top:-3px;font-size:7px;background:var(--pop);color:#fff;border-radius:6px;padding:0 3px">▶︎</b>` : ""}</span>`).join("")}</div>
+         ${step(1, L("Theme sticker packs: hearts, sparkles, speech bubbles, frames and the date stamp. ▶︎ means it animates.", "テーマのスタンプ：ハート・キラキラ・ふきだし・フレーム・日付。▶︎ は動くスタンプ"))}`);
+    },
+    scan1() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 5)}
+         <div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(160deg,#8a7a6c,#5c5048)">
+           <div style="position:absolute;left:30%;top:14%;width:40%;height:76%;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 2px #fff)">${bear()}</div>
+           <span class="pill" style="position:absolute;left:8px;bottom:8px;background:var(--chip-bg);color:var(--chip-ink)">${L("Tap the object", "ものをタップ")}</span></div>
+         ${step(1, L("Point the back camera at anything; the object it finds glows", "背面カメラを向けると、見つけたものが光ります"))}
+         ${step(2, L("Tap it to lift it out of the background", "タップすると背景から切り抜けます"))}`, { top: 40, h: 26 });
+    },
+    scan2() {
+      return decorate("", `<div style="font-weight:800;font-size:12px">${L("Your sticker", "できたステッカー")}</div>
+         <div style="display:grid;place-items:center;padding:6px;border-radius:12px;background:repeating-conic-gradient(rgba(255,255,255,.5) 0 25%,rgba(255,255,255,.2) 0 50%) 0 0/14px 14px">
+           <div style="width:42%;aspect-ratio:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))">${bear()}</div></div>
+         <div style="display:flex;gap:4px;flex-wrap:wrap">${[L("Outline", "ふちどり"), L("Shadow", "影"), L("Shiny", "キラ"), L("Puffy", "ぷっくり"), L("Comic", "コミック")].map((s, k) => `<span class="pill" style="${k === 0 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${s}</span>`).join("")}</div>
+         <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:6px"><div class="gl btn">↺ ${L("Rescan", "撮り直す")}</div><div class="gl prom btn">${L("Add to shot 2", "2枚目に追加")}</div></div>
+         ${step(3, L("Pick a finish and add it. It's also saved to Mine for later.", "仕上げを選んで追加。マイにも保存されます"))}`, { top: 40, h: 26 });
+    },
+    scan3() {
+      return decorate(selected(58, 46, 30, 34, `<div style="width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))">${bear()}</div>`, 6),
+        `${step(4, L("The cut-out lands on the shot; move, resize and layer it like any sticker", "切り抜きが写真に乗ります。ほかのスタンプと同じように動かせます"))}
+         <div class="mini">${L("Scanning takes a few seconds, so it's fine during the timer. The scan never leaves your phone; only the finished sticker is shared.", "スキャンは数秒なので、タイマー中でもOK。カメラ映像は送られず、できたステッカーだけが共有されます。")}</div>`, { top: 66, h: 48 });
+    },
+    threeD1() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 4)}
+         <div class="mini">${L("Pack", "パック")}</div>
+         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${["#ff8fc2", "#ffd27f", "#8fb6ff", "#c7a2ff"].map((c, k) => `<span class="gl" style="border-radius:12px;aspect-ratio:1;display:grid;place-items:center"><span style="width:56%;aspect-ratio:1;border-radius:${k % 2 ? "50%" : "8px"};background:radial-gradient(circle at 35% 30%,#fff,${c} 45%,${c});box-shadow:0 4px 8px rgba(0,0,0,.25);transform:perspective(60px) rotateY(${k * 12 - 18}deg) rotateX(12deg)"></span></span>`).join("")}</div>
+         <div class="mini">${L("Your 3D scans", "あなたの3Dスキャン")}</div>
+         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><span class="gl" style="border-radius:12px;aspect-ratio:1;padding:6px;transform:perspective(80px) rotateY(-14deg)">${bear()}</span><span class="gl" style="border-radius:12px;aspect-ratio:1;display:grid;place-items:center;font-size:10px;font-weight:800;text-align:center">＋<br>${L("Make one", "つくる")}</span></div>`);
+    },
+    threeD2() {
+      const ring = `<svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:-14%;width:128%;height:128%"><ellipse cx="50" cy="50" rx="46" ry="16" fill="none" stroke="#2ef2ff" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="16" ry="46" fill="none" stroke="#ffd23f" stroke-width="1.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#ff4f9a" stroke-width="1.5"/></svg>`;
+      return decorate(`<div class="abs" style="left:34%;top:22%;width:34%;height:34%">${ring}<div style="width:100%;height:100%;transform:perspective(120px) rotateY(-28deg) rotateX(8deg);filter:drop-shadow(-4px 6px 4px rgba(0,0,0,.3))">${bear()}</div></div>`,
+        `${step(1, L("Drag a ring to turn the sticker on that axis; pinch to resize", "リングをドラッグで回転（3方向）、ピンチで拡大縮小"))}
+         <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill" style="background:var(--pop);color:#fff">☺︎ ${L("Snap to a face", "顔にくっつける")}</span><span class="pill" style="background:var(--chip-soft);color:var(--chip-ink)">☀︎ ${L("Match the photo's light", "写真の光に合わせる")}</span></div>
+         ${step(2, L("Snap to a face and it follows that face's angle and size", "顔にくっつけると、顔の向きと大きさに合わせて動きます"))}`);
+    },
+    make3d1() {
+      return `<div class="scene" style="background:linear-gradient(160deg,#6d6156,#3d352f)"></div>
+        <div class="abs" style="left:26%;top:28%;width:48%;height:30%">${bear()}</div>
+        <svg class="abs" viewBox="0 0 100 40" style="left:12%;right:12%;width:76%;top:56%" aria-hidden="true"><ellipse cx="50" cy="20" rx="46" ry="14" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-dasharray="3 3"/><path d="M4 20 A46 14 0 0 1 50 6" fill="none" stroke="#7cff6b" stroke-width="3"/></svg>
+        <div class="abs gl pill" style="top:36px;left:12px">${L("My stickers · 3D", "マイステッカー・3D")}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px">
+          ${step(1, L("Open My stickers (from the lobby or the album), then Make a 3D sticker", "ロビーかアルバムの「マイステッカー」→「3Dステッカーをつくる」"))}
+          ${step(2, L("Walk slowly around the object until the ring fills", "リングが埋まるまで、ゆっくり周りを歩く"))}
+          <div class="mini">${L("Takes a few minutes, so it's done outside the rakugaki timer. iPhone Pro models with LiDAR.", "数分かかるので、らくがきのタイマー外で。LiDAR搭載のProモデル。")}</div></div>`;
+    },
+    make3d2() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:46px;left:0;right:0;text-align:center;font-size:18px">${L("Building your 3D sticker", "3Dステッカーを作成中")}</div>
+        <div class="abs" style="left:28%;right:28%;top:24%;aspect-ratio:1;transform:perspective(160px) rotateY(-22deg)">${bear()}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:7px">
+          <div style="height:8px;border-radius:4px;background:linear-gradient(90deg,var(--pop) 63%,rgba(255,255,255,.4) 63%)"></div><div class="mini">63% · ${L("on this iPhone, nothing is uploaded", "このiPhoneの中で処理、アップロードなし")}</div>
+          ${step(3, L("When it's done, it appears under Your 3D scans in every session", "完成すると、どのセッションでも「あなたの3Dスキャン」に出ます"))}</div>`;
+    },
+    arrange1() {
+      return decorate(`${selected(14, 50, 30, 26, `<span style="font-size:30px">💖</span>`, 0, false)}
+        <span class="cursor" style="left:42%;top:44%;background:${COLORS[1]}">✋ ${nm(1)}</span>
+        <div class="abs" style="left:50%;top:14%;font-size:26px;opacity:.9">🦄</div>`,
+        `${step(1, L("Mei is holding the heart, so it shows her name and you can't grab it until she lets go", "めいがハートを持っている間は名前が出て、離すまでつかめません"))}
+         ${step(2, L("Everything else stays yours to move; no one waits on anyone", "ほかのものは自由に動かせます。誰も待たされません"))}
+         <div class="mini">${L("The last one to let go wins. Each person's undo only undoes their own moves.", "最後に離した人の位置が残ります。戻すのは自分の操作だけ。")}</div>`);
+    },
+    tags1() {
+      const ppl = SHOTS[1].people;
+      return decorate(`<div class="abs" style="left:0;right:0;top:46%;display:flex;justify-content:space-around">${ppl.map(i => `<span class="pill" style="background:var(--chip-bg);color:var(--chip-ink);border:2px solid ${COLORS[i]}">${nm(i)}</span>`).join("")}</div>`,
+        `${step(1, L("Tap 🏷 Name tags: a tag lands over each person from their join name", "🏷 名前タグをタップ。参加した名前のタグが一人ずつに付きます"))}
+         ${step(2, L("Tap a tag to change its style, or drag it", "タグをタップでスタイル変更、ドラッグで移動"))}`);
+    },
+    bg1() {
+      return decorate("", `<div style="font-weight:800;font-size:12px">▦ ${t("bg")} · ${L("shot 2 only", "2枚目だけ")}</div>
+         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${Object.values(SHOT_BG).map(a => a[0]).map((g, k) => `<span style="aspect-ratio:3/4;border-radius:10px;background:${g};${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : "border:2px solid rgba(255,255,255,.7)"}"></span>`).join("")}</div>
+         ${step(1, L("Pick a background for this shot; everyone's cut-outs stay in place", "この写真の背景だけ変わります。みんなの切り抜きはそのまま"))}`);
+    }
+  };
+
+  // ---------- screens ----------
+  // Each returns the inner HTML of a screen. `pad` (iPad) moves tool trays to a side rail and widens panels.
+  const screens = {
+    mode(ctx) {
+      const me = scene([{ i: 0, pose: "peace" }], { bottom: isPad() ? 0 : 22, width: isPad() ? 32 : 70 });
+      const big = (icon, title, sub) => `<div class="gl" style="display:grid;gap:2px;justify-items:center;text-align:center;padding:13px 10px;border-radius:22px"><span style="font-size:22px">${icon}</span><span class="h-disp" style="font-size:20px">${title}</span><span class="mini">${sub}</span></div>`;
+      const panel = `<div class="abs" style="${isPad() ? "right:18px;top:70px;width:40%" : "left:14px;right:14px;bottom:22px"};display:grid;gap:9px">
+        ${big("🙋", t("solo"), state.lang === "ja" ? "すぐ撮影スタート" : "Straight to the shoot")}
+        ${big("✨", t("start"), state.lang === "ja" ? "コードで友だちを招待" : "Invite friends with a code")}
+        ${big("🔗", t("join"), state.lang === "ja" ? "コード・QR・近くのブース" : "Code, QR or a nearby booth")}
+        <div class="gl" style="text-align:center;padding:9px;border-radius:999px;font-weight:800;font-size:12px">✉︎ ${state.lang === "ja" ? "ポストカード（1枚）" : "Postcard (one shot)"}</div>
+      </div>
+      <div class="abs" style="top:36px;right:12px;display:flex;gap:6px"><span class="gl pill">🖼 ${t("album")}</span><span class="gl pill">🧸 ${state.lang === "ja" ? "マイステッカー" : "My stickers"}</span></div>
+      <div class="abs" style="top:36px;left:12px">${musicChip()}</div>`;
+      return `${me}<div class="abs" style="top:62px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px">${mascot("wave", isPad() ? 54 : 46)}<span class="h-disp" style="font-size:${isPad() ? 36 : 32}px;color:#fff;-webkit-text-stroke:3px var(--pop);paint-order:stroke fill">ピリクラ</span></div>${panel}`;
+    },
+    soloLobby() {
+      return `${scene([{ i: 0, pose: "peace" }], { bottom: isPad() ? 4 : 44, width: isPad() ? 30 : 56 })}
+        <div class="abs gl pill" style="top:36px;left:12px">⚙︎ ${t("theme")} · ${t("beauty")}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:44px;bottom:16px;width:42%" : "left:10px;right:10px;bottom:16px"};display:grid;gap:8px;align-content:end">
+          <div class="gl pad" style="display:grid;gap:7px">
+            <div style="display:flex;justify-content:space-between"><b style="font-size:12px">${state.lang === "ja" ? "ひとりの設定" : "Solo settings"}</b><span class="mini">${state.lang === "ja" ? "前回の設定を記憶" : "Remembers your last choice"}</span></div>
+            <div class="mini">${t("beauty")}</div>
+            <div class="seg-in gl" style="border-radius:999px">${["off", "natural", "kawaii", "max"].map(k => `<b class="${k === "natural" ? "on" : ""}">${t(k)}</b>`).join("")}</div>
+            <div class="mini">${t("name")}</div><div class="field">${nm(0)}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:7px"><div class="gl btn">＋ ${t("invite")}</div><div class="gl prom btn">${t("done")}</div></div>
+        </div>`;
+    },
+    themePicker() {
+      const ja = state.lang === "ja";
+      const themes = [["kawaii", ja ? "カワイイパステル" : "Kawaii pastel"], ["neon", ja ? "ネオンナイト" : "Neon night"], ["sakura", ja ? "さくら" : "Sakura"], ["seasonal", ja ? "ウィンター" : "Winter"], ["christmas", ja ? "クリスマス" : "Christmas"], ["newyear", ja ? "お正月" : "New Year"]];
+      const card = ([k, l], on) => `<div style="display:grid;gap:4px;flex:0 0 ${isPad() ? 30 : 62}%"><div class="th-${k}" style="position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;${on ? "box-shadow:0 0 0 3px var(--pop)" : "border:2px solid rgba(255,255,255,.7)"}">${decoFor(k)}<div class="floor"></div>${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], { bottom: 4, width: 44 })}</div><b style="font-size:12px;text-align:center">${l}</b></div>`;
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:44px;left:0;right:0;text-align:center;font-size:20px">${t("theme")}</div>
+        <div class="abs" style="left:12px;right:0;top:84px;display:flex;gap:10px;overflow:hidden">${themes.map((th, k) => card(th, th[0] === state.theme || (k === 0 && !themes.some(x => x[0] === state.theme)))).join("")}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px">
+          <div class="mini" style="color:var(--ink)">${ja ? "スワイプでテーマを見る。背景とフレームのプレビュー付き。" : "Swipe through themes; each shows the booth's background and frame."}</div>
+          <div class="gl prom btn">${ja ? "このテーマにする" : "Use this theme"}</div></div>`;
+    },
+    cameraBar(ctx) {
+      const ja = state.lang === "ja";
+      const lens = ["0.5", "1×", "2", "5"].map((l, k) => `<span style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 9px var(--body);${k === 1 ? "background:var(--chip-bg);color:var(--chip-ink)" : "background:rgba(0,0,0,.35);color:#fff"}">${l}</span>`).join("");
+      const chips = [["⚡︎", ja ? "フラッシュ" : "Flash"], ["◎", "Live"], ["ƒ2.8", ja ? "ポートレート" : "Portrait"], ["◐", ja ? "スタイル" : "Styles"], ["⬚", ja ? "空間" : "Spatial"]];
+      return `<div class="scene" style="filter:saturate(1.05)">${decoFor(state.theme)}<div class="floor"></div></div>
+        <div class="abs" style="left:0;right:0;top:0;bottom:0;backdrop-filter:blur(0)">${scene([{ i: 0, pose: "peace" }], { bottom: 26, width: isPad() ? 30 : 62 })}</div>
+        <div class="abs" style="left:0;right:0;top:0;height:26%;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);mask-image:linear-gradient(#000,transparent);-webkit-mask-image:linear-gradient(#000,transparent)"></div>
+        <div class="abs gl" style="top:34px;left:10px;right:10px;display:flex;justify-content:space-between;padding:5px 8px;border-radius:999px;font:800 9px var(--body)">${chips.map(([g, l], k) => `<span style="display:grid;justify-items:center;gap:1px;${k === 2 ? "color:var(--pop)" : ""}"><b style="font-size:12px">${g}</b>${l}</span>`).join("")}</div>
+        <div class="abs gl pad" style="top:84px;left:10px;right:10px;display:grid;gap:5px">
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800"><span>${ja ? "ボケ" : "Depth"} ƒ2.8</span><span>${ja ? "スタジオ照明" : "Studio Light"}</span></div>
+          <div style="height:5px;border-radius:3px;background:linear-gradient(90deg,var(--pop) 30%,rgba(255,255,255,.45) 30%)"></div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">${(ja ? ["自然光", "スタジオ", "輪郭", "ステージ", "ステージモノ", "ハイキー"] : ["Natural", "Studio", "Contour", "Stage", "Stage Mono", "High-Key"]).map((l, k) => `<span class="pill" style="${k === 1 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${l}</span>`).join("")}</div></div>
+        <div class="abs" style="left:0;right:0;bottom:84px;display:flex;justify-content:center;gap:6px">${lens}</div>
+        <div class="abs" style="left:0;right:0;bottom:18px;display:flex;justify-content:space-around;align-items:center">
+          <span class="gl mic" style="font-size:13px">⇆</span><span style="width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.5),0 0 0 7px var(--pop)"></span><span class="gl mic" style="font-size:12px">✨</span></div>`;
+    },
+    faceFx() {
+      const ja = state.lang === "ja";
+      const ppl = [{ i: 0, pose: "peace", fx: "bunny" }, { i: 1, pose: "peace", fx: "cat" }];
+      return `${scene(ppl, { bottom: 30, width: isPad() ? 26 : 42 })}
+        <div class="abs gl pill" style="top:36px;left:12px">✨ ${ja ? "オート補正 ON" : "Auto-enhance on"}</div>
+        <div class="abs gl" style="left:10px;right:10px;bottom:14px;padding:9px;display:grid;gap:7px">
+          <div class="mini" style="color:var(--ink)">${ja ? "AIフェイスエフェクト（リアルタイム）" : "AI face effects (live)"}</div>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;text-align:center;font:800 8px var(--body)">
+            ${[["🐰", ja ? "うさ耳" : "Bunny"], ["🐱", ja ? "ねこ" : "Cat"], ["✨", ja ? "キラ目" : "Sparkle"], ["🌸", ja ? "チーク" : "Blush"], ["🎨", ja ? "フェイスペイント" : "Paint"], ["💜", ja ? "髪色" : "Hair"]].map(([g, l], k) => `<span style="display:grid;gap:2px;justify-items:center"><span class="gl" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : ""}">${g}</span>${l}</span>`).join("")}</div>
+          <div class="mini">${ja ? "エフェクトは各自のスマホで、それぞれの顔に追従。友だちには仕上がった切り抜きだけが届きます。" : "Each person's effect runs on their own phone and follows their face; friends receive only the finished cut-out."}</div></div>`;
+    },
+    cameraControl() {
+      const ja = state.lang === "ja";
+      return `${scene([{ i: 0, pose: "heart" }], { bottom: 18, width: isPad() ? 30 : 60 })}
+        <div class="abs gl" style="right:-6px;top:${isPad() ? 30 : 34}%;width:64px;height:150px;border-radius:20px 0 0 20px;padding:8px 6px;display:grid;gap:4px;align-content:center;justify-items:center;font:800 9px var(--body)">
+          <span>${ja ? "ズーム" : "Zoom"}</span><span class="h-disp" style="font-size:18px;color:var(--pop)">1.4×</span>
+          <div style="width:4px;height:60px;border-radius:2px;background:linear-gradient(var(--pop) 40%,rgba(255,255,255,.5) 40%)"></div><span style="opacity:.7">${ja ? "露出 · スタイル" : "Exposure · Style"}</span></div>
+        <div class="abs gl pad" style="left:10px;right:10px;bottom:14px;display:grid;gap:5px">
+          ${step(1, ja ? "カメラコントロールを押すとシャッター、軽く押してスライドでズーム・露出・スタイル" : "Press Camera Control to shoot; light-press and slide for zoom, exposure or style")}
+          ${step(2, ja ? "音量ボタンもシャッターに。アクションボタンやコントロールセンターからブースを開けます" : "Volume buttons also shoot. Open the booth from the Action button or Control Center")}</div>`;
+    },
+    dualCapture() {
+      const ja = state.lang === "ja";
+      return `<div class="scene" style="background:linear-gradient(180deg,#9fd2ff 0%,#dff0ff 50%,#b8e0a8 51%,#8cc97a 100%)"></div>
+        <svg class="abs" viewBox="0 0 100 60" style="left:0;right:0;top:22%;width:100%" aria-hidden="true"><path d="M0 50 L18 22 L30 40 L46 10 L62 38 L74 24 L100 50 Z" fill="#7f9bb6" opacity=".7"/><path d="M40 16 L46 10 L52 16 Z" fill="#fff"/></svg>
+        <div class="abs" style="right:12px;bottom:${isPad() ? 18 : 22}%;width:${isPad() ? 22 : 40}%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.25);background:${SHOT_BG[state.theme][2]}">${scene([{ i: 0, pose: "peace" }], { bottom: 0, width: 80 })}</div>
+        <div class="abs gl pill" style="top:36px;left:12px">⧉ ${ja ? "前面＋背面" : "Front + back"}</div>
+        <div class="abs gl pad" style="left:10px;right:10px;bottom:14px;font-size:11px;font-weight:700">${ja ? "背面カメラの景色と、前面カメラのあなたを1枚に。新しいiPhone・iPadで使えます。" : "What the back camera sees and you on the front camera, in one shot. Newer iPhones and iPads."}</div>`;
+    },
+    aiStyles() {
+      const ja = state.lang === "ja";
+      const styles = [["anime", ja ? "アニメ" : "Anime", "saturate(1.9) contrast(1.35)"], ["sketch", ja ? "スケッチ" : "Sketch", "grayscale(1) contrast(1.7) brightness(1.1)"], ["water", ja ? "水彩" : "Watercolour", "saturate(.8) brightness(1.12) blur(.4px)"], ["oil", ja ? "油絵" : "Oil paint", "saturate(1.4) contrast(1.15) sepia(.25)"], ["toon", ja ? "3Dトゥーン" : "3D cartoon", "saturate(1.6) brightness(1.08)"], ["pg", "Playground", "hue-rotate(-12deg) saturate(1.5)"]];
+      return decorate(`<div style="position:absolute;inset:0;filter:${styles[0][2]}">${shotArt(1, false)}</div><div class="abs pill" style="left:8px;bottom:8px;background:var(--chip-bg);color:var(--chip-ink)">🪄 ${styles[0][1]}</div>`,
+        `${tabs([ja ? "アートスタイル" : "Art styles", ja ? "AI背景" : "AI background"], 0)}
+         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${styles.map(([k, l, f], n) => `<div style="display:grid;gap:2px;text-align:center"><div style="aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;${n === 0 ? "box-shadow:0 0 0 2px var(--pop)" : ""}"><div style="position:absolute;inset:0;filter:${f}">${shotArt(1, false)}</div></div><span class="mini" style="color:var(--ink)">${l}</span></div>`).join("")}</div>
+         ${step(1, ja ? "🪄 AI をタップしてスタイルを選ぶと、このショットだけに数秒でかかります" : "Tap 🪄 AI and pick a style; it applies to this shot in a few seconds")}
+         <div class="mini">${ja ? "すべて端末内で処理。Playground はApple Intelligence 対応機のみ。戻すで元どおり。" : "All on the phone. Playground styles need Apple Intelligence. Undo restores the shot."}</div>`, { top: 52, h: 38 });
+    },
+    aiBackground() {
+      const ja = state.lang === "ja";
+      const gens = ["linear-gradient(180deg,#1b1442,#ff3fb0 70%,#2ef2ff)", "linear-gradient(180deg,#ffd6e6,#fff 60%,#b9e3a8)", "linear-gradient(180deg,#ffb36b,#ff6b9d 60%,#5b3a8a)"];
+      return decorate(`<div style="position:absolute;inset:0;background:${gens[0]}"></div>
+          <svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#0d0a24" opacity=".75"><rect x="2" y="40" width="12" height="60"/><rect x="16" y="28" width="10" height="72"/><rect x="74" y="34" width="12" height="66"/><rect x="88" y="44" width="10" height="56"/></g><g fill="#2ef2ff"><rect x="5" y="46" width="2" height="2"/><rect x="19" y="36" width="2" height="2"/><rect x="78" y="40" width="2" height="2"/></g></svg>
+          ${scene(SHOTS[1].people.map(i => ({ i, pose: "heart" })), { bottom: 0, width: 34 })}`,
+        `${tabs([ja ? "アートスタイル" : "Art styles", ja ? "AI背景" : "AI background"], 1)}
+         <div class="field" style="display:flex;justify-content:space-between"><span>${ja ? "ネオンの東京の路地" : "neon Tokyo street"}</span><span>↵</span></div>
+         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${gens.map((g, k) => `<span style="aspect-ratio:3/4;border-radius:10px;background:${g};${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : "border:2px solid rgba(255,255,255,.7)"}"></span>`).join("")}</div>
+         ${step(1, ja ? "背景を言葉で説明して、3つの候補からえらぶ。みんなの切り抜きはそのまま" : "Describe a background, pick one of three; everyone's cut-outs stay in front")}`, { top: 52, h: 38 });
+    },
+    animatedLive() {
+      const ja = state.lang === "ja";
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "10%" : "16%"};right:${isPad() ? "54%" : "16%"};top:48px">${sheet("A", 1)}
+          <span class="pill" style="position:absolute;left:8px;top:8px;background:var(--chip-bg);color:var(--chip-ink)">◎ ${L("LIVE", "ライブ")}</span></div>
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:90px;width:38%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:6px">
+          ${step(1, ja ? "動くシート：各ショットのLive Photo（前後1.5秒）が再生され、動くスタンプも動きます" : "Animated sheet: each shot plays its Live Photo moment (1.5 s either side) and animated stickers move")}
+          ${step(2, ja ? "メインの1枚は奥行きでゆらゆら。空間写真で撮ったものはVision Proで立体に" : "The hero wiggles with depth; shots taken as spatial photos open in 3D on Vision Pro")}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="gl btn">▶︎ ${ja ? "動画で保存" : "Save video"}</div><div class="gl btn">⬚ ${ja ? "空間写真" : "Spatial"}</div></div></div>`;
+    },
+    startStyle() {
+      const ja = state.lang === "ja";
+      const opt = (icon, title, sub, on) => `<div class="gl" style="display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:12px;border-radius:20px;${on ? "box-shadow:0 0 0 2px var(--pop)" : ""}"><span style="font-size:22px;grid-row:span 2">${icon}</span><b class="h-disp" style="font-size:16px">${title}</b><span class="mini">${sub}</span></div>`;
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:46px;left:0;right:0;text-align:center;font-size:20px">${t("start")}</div>
+        <div class="abs" style="${isPad() ? "left:25%;right:25%" : "left:12px;right:12px"};top:90px;display:grid;gap:9px">
+          ${opt("🎙", ja ? "いっしょに・ライブ" : "Live together", ja ? "今すぐ、声をつないでみんなで撮る" : "Right now, with live voice", true)}
+          ${opt("🔁", ja ? "順番に・パスまわし" : "Take turns: pass-around", ja ? "それぞれ好きな時に自分を撮る。全員そろったら合成" : "Everyone shoots when they're free; the group shots come together when all are in", false)}
+          ${opt("🏃", ja ? "順番に・リレー" : "Take turns: relay", ja ? "撮ってデコって、次の友だちへバトンタッチ" : "Shoot and decorate, then pass it to the next friend", false)}
+          <div class="mini" style="text-align:center">${ja ? "「順番に」は7日間。暗号化して保存し、終わったら削除。" : "Take turns stays open 7 days, stored end-to-end encrypted, deleted when it's done."}</div></div>`;
+    },
+    asyncInvite() {
+      const ja = state.lang === "ja";
+      const rows = [[0, ja ? "撮影ずみ" : "Shot", "✓"], [1, ja ? "撮影ずみ" : "Shot", "✓"], [2, ja ? "まだ" : "Not yet", "⏳"], [3, ja ? "まだ" : "Not yet", "⏳"]];
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], { bottom: isPad() ? 6 : 58, width: isPad() ? 22 : 34 })}
+        <div class="abs gl pill" style="top:36px;left:12px">🔁 ${ja ? "パスまわし" : "Pass-around"} · ${ja ? "のこり 6日20時間" : "6 d 20 h left"}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:70px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="gl pad" style="display:grid;gap:5px">${rows.map(([i, st, m]) => `<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[i]}"></span>${nm(i)}<span class="mini" style="margin-left:auto">${st} ${m}</span></div>`).join("")}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><span class="pill" style="justify-content:center;background:#06c755;color:#fff">LINE</span><span class="pill" style="justify-content:center;background:#34c759;color:#fff">💬</span><span class="gl pill" style="justify-content:center">🔔 ${ja ? "リマインド" : "Nudge"}</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:6px"><div class="gl btn">${ja ? "終了する" : "End now"}</div><div class="gl prom btn">${ja ? "そろった分で合成" : "Compose with who's in"}</div></div></div>`;
+    },
+    asyncGuest() {
+      const ja = state.lang === "ja";
+      return `${scene([{ i: 0, pose: "heart", weak: true }, { i: 2, pose: "heart" }, { i: 1, pose: "heart", weak: true }], { bottom: 12, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="top:34px;left:12px;right:${isPad() ? "50%" : "12px"};display:flex;gap:10px;align-items:center">${mascot("heart", 48)}
+          <div><div class="mini">${t("pose")} 2 ${t("of")} 6 · ${ja ? "あなたの番" : "your turn"}</div><div class="h-disp" style="font-size:16px">${t("heart")}</div></div></div>
+        <div class="abs gl pill" style="top:${isPad() ? 34 : 108}px;${isPad() ? "right:16px" : "left:12px"}">${ja ? "あおいとめいは撮影ずみ（うすく表示）" : "Aoi and Mei already shot (shown faded)"}</div>
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 30 : 40}%;text-align:center"><span class="countdown">3</span></div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;font-size:11px;font-weight:700">${ja ? "ほかの人のポーズを見ながら、あなたの位置で撮影。終わったら暗号化して送信。" : "See where the others stood and pose with them; your cut-outs are sent encrypted when you finish."}</div>`;
+    },
+    asyncDecorate() {
+      const ja = state.lang === "ja";
+      return decorate(`<span class="cursor" style="left:58%;top:20%;background:${COLORS[1]}">${nm(1)} · ${ja ? "2時間前" : "2 h ago"}</span>`,
+        `<div style="display:flex;justify-content:space-between"><b style="font-size:12px">${ja ? "みんなのデコ" : "Everyone's decorating"}</b><span class="mini">${ja ? "タイマーなし" : "No timer"}</span></div>
+         ${[[1, ja ? "スタンプを3つ追加" : "added 3 stickers", ja ? "2時間前" : "2 h ago"], [3, ja ? "らくがき" : "drew on shot 4", ja ? "昨日" : "yesterday"], [0, ja ? "あなた・いまここ" : "you, now", ""]].map(([i, what, when]) => `<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[i]}"></span>${nm(i)} ${what}<span class="mini" style="margin-left:auto">${when}</span></div>`).join("")}
+         <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:6px"><div class="gl btn">${ja ? "あとで続ける" : "Continue later"}</div><div class="gl prom btn">${ja ? "デコ完了" : "I'm done"}</div></div>
+         <div class="mini">${ja ? "変更は保存されて、次に開いた人に届きます。全員が完了するか期限で、それぞれのシートへ。" : "Changes are saved and reach whoever opens it next. When everyone's done, or at the deadline, each person makes their sheet."}</div>`, { time: "--" });
+    },
+    relayTurn() {
+      const ja = state.lang === "ja";
+      return `${scene([{ i: 0, pose: "peace", tag: true }, { i: 1, pose: "peace", tag: true }, { i: 2, pose: "wave", tag: true }], { bottom: 16, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pill" style="top:36px;left:12px">🏃 ${ja ? "リレー" : "Relay"} · 3 / 5 · ${ja ? "のこり 5日" : "5 d left"}</div>
+        <div class="abs gl pad" style="top:72px;left:12px;right:12px;display:grid;gap:4px">
+          ${step(1, ja ? "あおいとめいからバトンが来たよ。自分を撮って、好きな位置にドラッグ" : "Aoi and Mei passed it to you: shoot yourself and drag into place")}
+          ${step(2, ja ? "前の人のデコに足していこう（消すのは自分のだけ）" : "Add to their decorations (you can only remove your own)")}</div>
+        <div class="abs" style="left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:1fr 1.3fr;gap:6px"><div class="gl btn">${ja ? "ここで終える" : "Finish here"}</div><div class="gl prom btn">${ja ? "はなにパス" : "Pass to Hana"} ›</div></div>`;
+    },
+    asyncReady() {
+      const ja = state.lang === "ja";
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs gl pad" style="top:40px;left:12px;right:12px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800"><span style="font-size:18px">🔔</span>${ja ? "そろったよ！ 4人のピリクラができました" : "Everyone's in! Your 4-person Pirikura is ready"}</div>
+        <div class="abs" style="left:${isPad() ? "30%" : "18%"};right:${isPad() ? "30%" : "18%"};top:96px">${sheet("A", 1)}</div>
+        <div class="abs" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px"><div class="gl prom btn">${ja ? "シートを選ぶ" : "Choose your sheet"}</div>
+          <div class="mini" style="text-align:center">${ja ? "期限がきたら暗号化データはサーバーから削除。シートは各自のスマホに。" : "At the deadline the encrypted pieces are deleted from the server; sheets stay on each phone."}</div></div>`;
+    },
+    shootSettings(ctx) {
+      const ja = state.lang === "ja";
+      const seg = (label, items, on) => `<div class="mini">${label}</div><div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px">${items.map((x, k) => `<b class="${k === on ? "on" : ""}">${x}</b>`).join("")}</div>`;
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "wave" }], { bottom: isPad() ? 6 : 56, width: isPad() ? 22 : 34 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:60px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <b style="font-size:12px">${ja ? "撮影の設定" : "Shoot settings"}${ctx.role !== "solo" ? (ja ? "（ホスト）" : " (host)") : ""}</b>
+          ${seg(ja ? "カウントダウン" : "Countdown", ["3 s", "5 s", "10 s"], 0)}
+          ${seg(ja ? "撮影枚数" : "Shots", ["6", "7", "8"], 0)}
+          ${seg(ja ? "シャッター" : "Shutter", [ja ? "自動" : "Auto", ja ? "タップで撮る" : "Tap to shoot"], 0)}
+          ${seg(ja ? "らくがき時間" : "Rakugaki time", ["90 s", "120 s", "180 s", ...(ctx.role === "solo" ? [ja ? "なし" : "None"] : [])], 1)}
+          <div class="mini">${ja ? "7〜8枚撮ったときは、シートに使う6枚を自分で選べます。全部のショットは写真に保存。" : "With 7 or 8 shots, each person picks the six for their sheet; every shot still saves to Photos."}</div></div>`;
+    },
+    beautyTune() {
+      const row = (label, v) => `<div style="display:grid;grid-template-columns:72px 1fr 26px;gap:6px;align-items:center;font-size:10px;font-weight:700"><span>${label}</span><div style="height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pop) ${v}%,rgba(255,255,255,.45) ${v}%);position:relative"><span style="position:absolute;left:calc(${v}% - 7px);top:-5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)"></span></div><span>${v}</span></div>`;
+      const ja = state.lang === "ja";
+      return `${scene([{ i: 0, pose: "peace" }], { bottom: isPad() ? 4 : 44, width: isPad() ? 30 : 54 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:60px;width:42%" : "left:10px;right:10px;bottom:16px"};display:grid;gap:8px">
+          <div class="mini">${t("beauty")}</div>
+          <div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px">${["off", "natural", "kawaii", "max"].map(k => `<b class="${k === "kawaii" ? "on" : ""}">${t(k)}</b>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800"><span>${ja ? "こまかく調整" : "Fine-tune"}</span><span style="color:var(--pop)">${ja ? "リセット" : "Reset"}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800"><span>✨ ${ja ? "スマート自動補正" : "Smart auto-enhance"}</span><span style="width:30px;height:18px;border-radius:9px;background:var(--pop);position:relative"><span style="position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff"></span></span></div>
+          ${row(ja ? "美肌" : "Skin", 60)}${row(ja ? "目" : "Eyes", 45)}${row(ja ? "小顔" : "Face shape", 30)}${row(ja ? "明るさ" : "Brightness", 55)}
+          <div class="mini">${ja ? "調整はこのスマホの中だけ。友だちには仕上がりだけが届きます。" : "Applied on this phone only; friends receive only the finished cut-out."}</div></div>`;
+    },
+    hostLobby() {
+      const ja = state.lang === "ja";
+      const ppl = [{ i: 0, pose: "peace", talk: true }, { i: 1, pose: "wave" }, { i: 2, pose: "peace" }];
+      const who = [[0, ja ? "ホスト" : "Host", "✓"], [1, ja ? "参加" : "In", "✓"], [2, ja ? "参加" : "In", "✓"], [3, ja ? "参加中…" : "Joining…", "…"]];
+      return `${scene(ppl, { bottom: isPad() ? 6 : 64, width: isPad() ? 22 : 30 })}
+        <div class="abs gl pill" style="top:36px;left:12px">● ${t("waiting")} · 3/6</div>
+        <div class="abs" style="top:34px;right:12px;display:flex;gap:6px">${musicChip()}${micBtn(true)}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:80px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="gl pad" style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center">
+            <div style="transform:scale(1.15);transform-origin:left center;margin-right:12px">${qr()}</div>
+            <div style="display:grid;gap:5px"><div class="mini">${t("code")}</div><div class="h-disp" style="font-size:22px;letter-spacing:.06em">QPX 47K</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill" style="background:#06c755;color:#fff">LINE</span><span class="pill" style="background:#34c759;color:#fff">💬</span><span class="gl pill">⇪</span></div></div></div>
+          <div class="gl pad" style="display:grid;gap:4px">${who.map(([i, st, mark]) => `<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[i]}"></span>${nm(i)}<span class="mini" style="margin-left:auto">${st} ${mark}</span></div>`).join("")}
+            <div class="mini">${ja ? "近くのスマホには「" + t("booth") + "」として表示" : "Nearby phones see this as " + t("booth")}</div></div>
+          <div class="gl prom btn">${t("startShoot")}</div>
+        </div>`;
+    },
+    guestJoin() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="${isPad() ? "left:25%;right:25%;top:70px" : "left:12px;right:12px;top:70px"};display:grid;gap:10px">
+          <div class="h-disp" style="font-size:22px;text-align:center">${t("join")}</div>
+          <div class="gl pad" style="display:grid;gap:8px"><div class="mini">${t("enterCode")}</div>
+            <div style="display:flex;gap:4px;justify-content:center">${"QPX47K".split("").map((c, k) => `<span class="field h-disp" style="width:30px;text-align:center;font-size:16px;padding:6px 0;${k === 3 ? "margin-left:8px" : ""}">${c}</span>`).join("")}</div></div>
+          <div class="gl btn">⌗ ${t("scan")}</div>
+          <div class="gl pad" style="display:grid;gap:6px"><div class="mini">${t("nearby")}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-weight:800;font-size:13px">📶 ${t("booth")}</span><span class="pill" style="background:var(--pop);color:#fff">${t("join")}</span></div></div>
+        </div>`;
+    },
+    guestMic() {
+      const ppl = [{ i: 0, pose: "peace", tag: true }, { i: 1, pose: "wave", tag: true }];
+      return `${scene(ppl, { bottom: isPad() ? 8 : 46, width: isPad() ? 24 : 40 })}<div class="scrim"></div>
+        <div class="abs gl pad" style="${isPad() ? "left:28%;right:28%;top:30%" : "left:12px;right:12px;bottom:16px"};display:grid;gap:8px;text-align:center">
+          <div style="font-size:30px">🎙</div><div class="h-disp" style="font-size:18px">${t("micTitle")}</div><div class="mini">${t("micBody")}</div>
+          <div class="gl prom btn">${t("allow")}</div><div class="gl btn">${t("listen")}</div></div>`;
+    },
+    guestLobby() {
+      const ppl = [{ i: 0, pose: "peace", talk: true, tag: true }, { i: 1, pose: "wave", tag: true }, { i: 2, pose: "peace", tag: true }];
+      return `${scene(ppl, { bottom: isPad() ? 8 : 30, width: isPad() ? 22 : 34 })}
+        <div class="abs gl pill" style="top:36px;left:12px">${t("booth")} · 3 ${t("people")}</div>
+        <div class="abs" style="bottom:16px;left:12px;right:12px;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center">
+          ${micBtn(true)}<div class="gl pad" style="display:grid;gap:5px"><div class="mini">${t("beauty")}</div>
+          <div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px">${["off", "natural", "kawaii", "max"].map(k => `<b class="${k === "kawaii" ? "on" : ""}">${t(k)}</b>`).join("")}</div></div></div>`;
+    },
+    shootPrompt(ctx) {
+      const group = ctx.role !== "solo";
+      const ja = state.lang === "ja";
+      const ppl = group ? [{ i: 0, pose: "heart" }, { i: 1, pose: "heart" }, { i: 2, pose: "heart", talk: true }, { i: 3, pose: "heart" }] : [{ i: 0, pose: "heart" }];
+      const ghost = group ? "" : `<svg class="abs" viewBox="0 0 100 140" style="left:22%;width:56%;bottom:${isPad() ? 4 : 10}%;opacity:.9" aria-hidden="true"><path d="M14 140 Q16 96 50 92 Q84 96 86 140 M50 92 m-25 -50 a25 28 0 1 0 50 0 a25 28 0 1 0 -50 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/></svg>`;
+      return `${scene(ppl, { bottom: 10, width: group ? (isPad() ? 20 : 30) : (isPad() ? 30 : 56) })}${ghost}
+        <div class="abs gl pad" style="top:34px;left:12px;right:${isPad() ? "50%" : "12px"};display:flex;gap:10px;align-items:center">
+          ${mascot("heart", 56)}
+          <div><div class="mini">${t("pose")} 2 ${t("of")} 6</div><div class="h-disp" style="font-size:18px">${t("heart")}</div><div class="mini">${ja ? "ピリのまねをしてね" : "Copy Piri!"}</div></div></div>
+        ${group ? `<div class="abs gl pill" style="top:${isPad() ? 34 : 116}px;${isPad() ? "right:16px" : "left:12px"}">↘ ${nm(3)}: ${t("closer")}</div>` : `<div class="abs gl pill" style="top:116px;left:12px">⬚ ${ja ? "点線に合わせて" : "Fit the outline"}</div>`}
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 30 : 38}%;text-align:center"><span class="countdown">3</span></div>
+        <div class="abs" style="bottom:14px;right:12px"><span class="gl mic" style="font-size:14px">⚙︎</span></div>
+        ${group ? `<div class="abs" style="bottom:14px;left:12px">${micBtn(true)}</div>` : ""}`;
+    },
+    shootTogetherPose() {
+      const ppl = [{ i: 1, pose: "half" }, { i: 2, pose: "half" }, { i: 0, pose: "wave" }, { i: 3, pose: "wave" }];
+      return `${scene(ppl, { bottom: 10, width: isPad() ? 20 : 30 })}
+        <svg class="abs" style="left:28%;right:28%;bottom:${isPad() ? 30 : 26}%;width:44%" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 36 C30 24 28 12 38 8 C44 6 50 12 50 15 C50 12 56 6 62 8 C72 12 70 24 50 36 Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/></svg>
+        <div class="abs gl pad" style="top:34px;left:12px;right:${isPad() ? "50%" : "12px"}"><div class="mini">${t("pose")} 4 ${t("of")} 6</div><div class="h-disp" style="font-size:15px">${t("halfHeart")}</div></div>
+        <div class="abs gl pill" style="bottom:16px;right:12px">${nm(1)} + ${nm(2)}</div><div class="abs" style="bottom:14px;left:12px">${micBtn(true)}</div>`;
+    },
+    flash() { return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], { bottom: 10, width: 40 })}<div class="flash" style="opacity:.92"></div>
+        <div class="abs mini" style="left:0;right:0;bottom:40%;text-align:center;color:#3b2140;font-weight:800">${t("poseNote")}</div>`; },
+    review(ctx) {
+      const ja = state.lang === "ja";
+      return `<div style="position:absolute;inset:0">${shotArt(1, false)}</div>
+        <div class="abs gl pill" style="top:36px;left:12px">✓ 2 / 6</div>
+        <div class="abs h-disp" style="left:0;right:0;top:28%;text-align:center;font-size:34px;color:#fff;-webkit-text-stroke:2px var(--pop);paint-order:stroke fill">${t("nice")}</div>
+        <div class="abs gl" style="left:10px;right:10px;bottom:70px;padding:6px;border-radius:14px">
+          <div class="thumbs" style="height:48px">${[0, 1, 2, 3, 4, 5].map(k => `<div class="thumb ${k === 1 ? "on" : ""}" style="aspect-ratio:auto">${k < 2 ? shotArt(k, false) + `<span style="position:absolute;left:2px;bottom:2px;font-size:9px;background:#fff;border-radius:6px;padding:0 3px;color:#3b2140">↺</span>` : `<div style="position:absolute;inset:0;display:grid;place-items:center;font:800 10px var(--body);background:rgba(255,255,255,.35)">${k + 1}</div>`}</div>`).join("")}</div></div>
+        <div class="abs" style="left:12px;right:12px;bottom:16px;display:grid;grid-template-columns:1fr 1.4fr;gap:8px">
+          <div class="gl btn">↺ ${t("redo")}</div><div class="gl prom btn">${t("next")} ›</div></div>
+        <div class="abs mini" style="left:12px;bottom:126px;color:#fff">${ja ? "どのショットでもタップで撮り直し" : "Tap any shot to redo it"}${ctx.role !== "solo" ? (ja ? "（ホストが決定）" : " (the host decides)") : ""}</div>`;
+    },
+    rakugaki(ctx) {
+      const group = ctx.role !== "solo";
+      const ja = state.lang === "ja";
+      const slim = [["✏︎", t("pens"), 1], ["♡", t("stickers")], ["Aa", t("text")], ["🪄", "AI"], ["•••", ja ? "もっと" : "More"]];
+      const favs = ["🦄", "💖", "✨", "BFF", "🐰", "🌸"];
+      const canvas = `<div class="abs" style="${isPad() ? "left:74px;right:150px;top:44px;bottom:60px" : "left:8px;right:8px;top:66px;bottom:124px"};border-radius:14px;overflow:hidden;border:3px solid #fff">
+          ${shotArt(1)}
+          <svg class="deco" viewBox="0 0 100 133" aria-hidden="true" style="z-index:3">
+            <path d="M14 96 q8 -10 16 0 t16 0 t16 0" stroke="#2ef2ff" stroke-width="2.6" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 2px #2ef2ff)"/>
+            ${group ? `<path d="M60 40 q6 -8 12 0" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ""}
+          </svg>
+          ${group ? `<span class="cursor" style="left:60%;top:24%;background:${COLORS[1]}">${nm(1)}</span><span class="cursor" style="left:14%;top:66%;background:${COLORS[2]}">${nm(2)}</span>` : ""}
+        </div>`;
+      const bar = isPad()
+        ? `<div class="abs gl" style="left:12px;top:44px;bottom:60px;width:50px;display:grid;gap:4px;padding:6px;align-content:start">${slim.map(([g, l, on]) => `<div class="tool ${on ? "on" : ""}" title="${l}">${g}</div>`).join("")}</div>`
+        : `<div class="abs gl tools" style="left:8px;right:8px;bottom:62px">${slim.map(([g, l, on]) => `<div class="tool ${on ? "on" : ""}" title="${l}" style="${g === "•••" ? "font-size:11px" : ""}">${g}</div>`).join("")}<span style="width:1px;background:rgba(255,255,255,.5)"></span>${favs.slice(0, 3).map(f => `<div class="tool" style="font-size:${f.length > 2 ? 8 : 14}px;font-weight:800">${f}</div>`).join("")}</div>`;
+      const favRow = isPad() ? `<div class="abs gl" style="left:74px;right:150px;bottom:12px;display:flex;gap:6px;padding:5px 8px;border-radius:999px;justify-content:center">★ ${favs.map(f => `<span style="font-size:${f.length > 2 ? 9 : 15}px;font-weight:800">${f}</span>`).join("")}</div>` : "";
+      const thumbs = `<div class="abs thumbs" style="${isPad() ? "right:12px;top:44px;bottom:60px;width:126px;flex-direction:column" : "left:8px;right:8px;bottom:12px;height:44px"}">
+          ${[0, 1, 2, 3, 4, 5].map(k => `<div class="thumb ${k === 1 ? "on" : ""}" style="${isPad() ? "aspect-ratio:auto;flex:1" : ""}">${shotArt(k)}${group && k === 3 ? `<span class="who" style="background:${COLORS[3]}"></span>` : ""}${group && k === 1 ? `<span class="who" style="background:${COLORS[1]}"></span>` : ""}</div>`).join("")}</div>`;
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs gl timer" style="top:34px;left:12px">${ctx.role === "solo" && ctx.noTimer ? "∞" : "1:42"}</div>
+        <div class="abs gl pill" style="top:38px;left:${isPad() ? "50%" : "auto"};right:${isPad() ? "auto" : "12px"}">${group ? `${nm(3)} ${t("onShot")} 4` : `${t("rakugaki")} · 2 / 6`}</div>
+        ${canvas}${bar}${favRow}${thumbs}
+        ${group && isPad() ? `<div class="abs" style="left:12px;bottom:12px">${micBtn(true)}</div>` : ""}`;
+    },
+    toolsExpanded() {
+      const ja = state.lang === "ja";
+      const tools = [["✏︎", t("pens")], ["Aa", t("text")], ["♡", t("stickers")], ["😀", t("emoji")], ["✨", t("genmoji")], ["⬡", t("threeD")], ["⌖", ja ? "スキャン" : "Scan"], ["🏷", t("tags")], ["▦", t("bg")], ["🪄", "AI"]];
+      return decorate("", `<div style="display:flex;justify-content:space-between"><b style="font-size:12px">${ja ? "すべてのツール" : "All tools"}</b><span class="mini">${ja ? "下にスワイプで閉じる" : "Swipe down to close"}</span></div>
+         <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center">${tools.map(([g, l]) => `<div style="display:grid;gap:3px;justify-items:center"><span class="gl tool" style="width:38px;height:38px;font-size:17px">${g}</span><span class="mini" style="color:var(--ink)">${l}</span></div>`).join("")}</div>
+         <div class="mini">★ ${ja ? "お気に入り：よく使うスタンプ・ペン・エフェクトはバーに自動で並びます。長押しでピン留め。" : "Favourites: your most-used stickers, pens and effects line up in the bar by themselves; long-press to pin."}</div>`, { top: 52, h: 38 });
+    },
+    rakugakiStickers() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:10px;right:10px;top:40px;height:${isPad() ? 46 : 38}%;border-radius:14px;overflow:hidden;border:3px solid #fff">${shotArt(0)}
+          <div class="abs" style="left:58%;top:30%;font-size:34px;transform:rotate(-12deg)">🦄</div>
+          <div class="abs" style="left:18%;top:20%;width:46px;height:46px;border-radius:10px;background:conic-gradient(from 20deg,#ff8fc2,#ffd27f,#8fb6ff,#c7a2ff,#ff8fc2);box-shadow:0 6px 12px rgba(0,0,0,.25);transform:perspective(120px) rotateY(28deg) rotateX(10deg)"></div>
+          <div class="abs" style="left:14%;top:44%;font:800 9px var(--body);background:#fff;padding:2px 6px;border-radius:999px;color:#3b2140">${L("3D · snapped to", "3D・顔にくっつけ：")} ${nm(1)}</div></div>
+        <div class="abs gl" style="left:10px;right:10px;bottom:14px;top:${isPad() ? 58 : 50}%;padding:10px;display:grid;gap:8px;align-content:start">
+          <div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px">${[t("stickers"), t("emoji"), t("genmoji"), t("threeD")].map((k, i) => `<b class="${i === 2 ? "on" : ""}">${k}</b>`).join("")}</div>
+          <div class="field" style="display:flex;justify-content:space-between"><span>✨ ${state.lang === "ja" ? "ユニコーンのドーナツ" : "unicorn donut"}</span><span>↵</span></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:22px;text-align:center">
+            ${["🦄", "💖", "✨", "🍩", "🌈", "🎀", "⭐️", "🐰", "💫", "🍓"].map(e => `<span class="gl" style="border-radius:12px;padding:4px 0">${e}</span>`).join("")}</div>
+          <div class="mini">${state.lang === "ja" ? "ジェン文字に対応していない端末では、絵文字とマイステッカーが表示されます。" : "On phones without Genmoji, this tab shows emoji and your own stickers instead."}</div></div>`;
+    },
+    lockWarn() {
+      return `${screens.rakugaki({ role: "host" })}<div class="scrim"></div>
+        <div class="abs" style="left:0;right:0;top:34%;text-align:center;display:grid;gap:4px;justify-items:center">
+          <div class="gl pill" style="font-size:12px">${t("lockWarn")}</div><span class="countdown" style="font-size:96px">3</span>
+          <div class="gl pill">${t("extend")} · ${L("host", "ホスト")}</div></div>`;
+    },
+    sheets(ctx) {
+      const tpls = [["A", t("tplA")], ["B", t("tplB")], ["C", t("tplC")]];
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:38px;left:0;right:0;text-align:center;font-size:18px">${t("chooseSheet")}</div>
+        <div class="abs" style="left:${isPad() ? "8%" : "18%"};right:${isPad() ? "52%" : "18%"};top:70px">${sheet(ctx.tpl || "A", 1)}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:70px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:8px">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${tpls.map(([k, l]) => `<div class="gl" style="padding:5px;border-radius:12px;${k === (ctx.tpl || "A") ? "box-shadow:0 0 0 2px var(--pop)" : ""}"><div style="width:62%;margin:0 auto">${sheet(k, 1)}</div><div class="mini" style="text-align:center;margin-top:3px">${l}</div></div>`).join("")}</div>
+          <div class="gl pad" style="display:grid;gap:5px"><div class="mini">${t("hero")}</div><div class="thumbs" style="height:36px">${[0, 1, 2, 3, 4, 5].map(k => `<div class="thumb ${k === 1 ? "on" : ""}" style="aspect-ratio:auto">${shotArt(k)}</div>`).join("")}</div></div>
+          ${ctx.role !== "solo" ? `<div class="gl pill" style="justify-self:start">${nm(1)}: ${t("tplC")} · ${nm(2)}: ${t("tplA")}</div>` : ""}
+          <div class="gl prom btn">${t("done")}</div></div>`;
+    },
+    printing() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:44px;left:0;right:0;text-align:center;font-size:20px">${t("printing")}</div>
+        <div class="abs gl" style="left:14%;right:14%;top:${isPad() ? 18 : 22}%;height:22px;border-radius:12px"></div>
+        <div class="abs" style="left:22%;right:22%;top:${isPad() ? 22 : 25}%;overflow:hidden;height:${isPad() ? 70 : 52}%"><div class="anim-slide">${sheet("A", 1)}</div></div>`;
+    },
+    reveal(ctx) {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "10%" : "16%"};right:${isPad() ? "54%" : "16%"};top:48px">${sheet(ctx.tpl || "A", 1)}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:90px;width:38%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="gl pad" style="display:grid;gap:6px;padding:8px 10px">
+            <div class="mini" style="color:var(--ink)">${state.lang === "ja" ? "すぐ送る" : "Quick share"}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font:800 9px var(--body)">
+              ${[["IG", "linear-gradient(45deg,#f9a03f,#e1306c,#833ab4)", state.lang === "ja" ? "ストーリー" : "Instagram Story"], ["LINE", "#06c755", "LINE"], ["💬", "#34c759", state.lang === "ja" ? "メッセージ" : "Messages"]].map(([g, c, l]) => `<div style="display:grid;gap:3px;justify-items:center"><span style="width:34px;height:34px;border-radius:10px;background:${c};color:#fff;display:grid;place-items:center;font:800 11px var(--body)">${g}</span><span>${l}</span></div>`).join("")}</div></div>
+          <div class="gl prom btn">⤓ ${t("save")}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="gl btn">⇪ ${state.lang === "ja" ? "その他" : "More"}</div><div class="gl btn">⎙ ${state.lang === "ja" ? "プリント" : "Print"}</div><div class="gl btn">▶︎</div></div></div>`;
+    },
+    revealBig() {
+      return `<div class="scene" style="background:radial-gradient(circle at 50% 40%,#fff 0,var(--pop2) 70%)">${decoFor(state.theme)}</div>${confetti()}
+        <div class="abs" style="left:${isPad() ? "30%" : "9%"};right:${isPad() ? "30%" : "9%"};top:${isPad() ? 30 : 70}px;transform:rotate(-2deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.3))">${sheet("C", 1)}</div>
+        <div class="abs h-disp" style="left:0;right:0;bottom:${isPad() ? 8 : 40}px;text-align:center;font-size:${isPad() ? 26 : 24}px;color:#fff;-webkit-text-stroke:3px var(--pop);paint-order:stroke fill">${state.lang === "ja" ? "できた！" : "Ta-da!"}</div>`;
+    },
+    sheetCustom() {
+      const ja = state.lang === "ja";
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "8%" : "20%"};right:${isPad() ? "54%" : "20%"};top:42px">${sheet("A", 1)}
+          <span class="pill" style="position:absolute;left:52%;top:56%;background:var(--chip-bg);color:var(--chip-ink);box-shadow:0 4px 10px rgba(0,0,0,.25)">✋ ${ja ? "ドラッグで入れ替え" : "Drag to swap"}</span></div>
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:60px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="mini">${ja ? "フレームの色" : "Frame colour"}</div>
+          <div style="display:flex;gap:6px">${["#ff4f9a", "#6fc3ff", "#ffd23f", "#7ccf8e", "#b28cff", "#2a1b22"].map((c, k) => `<span style="flex:1;height:20px;border-radius:7px;background:${c};${k === 0 ? "outline:2px solid var(--ink)" : ""}"></span>`).join("")}</div>
+          <div class="mini">${ja ? "タイトル" : "Title"}</div><div class="field">${t("dateTitle")} ♡</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">${[ja ? "ポップ" : "Pop", ja ? "まる文字" : "Rounded", ja ? "手書き" : "Handwritten", ja ? "ネオン" : "Neon"].map((f, k) => `<span class="pill" style="${k === 0 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${f}</span>`).join("")}</div></div>`;
+    },
+    stickerPrint() {
+      const ja = state.lang === "ja";
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:0;right:0;text-align:center;font-size:18px">${ja ? "プリント" : "Print"}</div>
+        <div class="abs" style="left:${isPad() ? "10%" : "18%"};right:${isPad() ? "54%" : "18%"};top:74px">
+          <div style="position:relative">${sheet("A", 1)}<svg viewBox="0 0 100 150" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><g fill="none" stroke="#e0315a" stroke-width=".6" stroke-dasharray="2 1.5">
+            <rect x="4" y="5" width="92" height="67" rx="3"/><rect x="4" y="74" width="45" height="34" rx="3"/><rect x="51" y="74" width="45" height="34" rx="3"/>
+            <rect x="4" y="110" width="29.6" height="22" rx="3"/><rect x="35.2" y="110" width="29.6" height="22" rx="3"/><rect x="66.4" y="110" width="29.6" height="22" rx="3"/></g></svg></div></div>
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:80px;width:40%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px"><b class="on">${ja ? "シール用紙" : "Sticker paper"}</b><b>${ja ? "写真用紙" : "Photo paper"}</b></div>
+          <div class="mini">${ja ? "4×6インチのシール用紙に、ショットごとの切り取り線（赤い点線）付きで印刷。線は印刷されません。" : "4×6 in sticker paper with a cut line around each shot (red dashes); the lines guide your scissors and aren't printed."}</div>
+          <div class="gl prom btn">⎙ AirPrint</div></div>`;
+    },
+    shareNote() {
+      return `${screens.reveal({ tpl: "B" })}
+        <div class="abs gl pad" style="left:12px;right:12px;top:${isPad() ? 40 : 36}px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:700;z-index:5">
+          <span style="font-size:16px">👯</span><span>${state.lang === "ja" ? "友だちも写っています。共有するのはあなたの判断で。" : "Your friends are in this one. Sharing is up to you."}</span><span style="margin-left:auto;font-size:13px">✕</span></div>`;
+    },
+    shareSizes() {
+      const card = (ratio, label, sub, inner, on) => `<div style="display:grid;gap:4px;justify-items:center"><div style="width:100%;aspect-ratio:${ratio};border-radius:8px;overflow:hidden;position:relative;${on ? "box-shadow:0 0 0 2px var(--pop)" : "border:1.5px solid rgba(255,255,255,.7)"}">${inner}</div><b style="font-size:10px">${label}</b><span class="mini">${sub}</span></div>`;
+      const onBg = pad => `<div style="position:absolute;inset:0;background:${SHOT_BG[state.theme][0]}"></div><div style="position:absolute;left:${pad}%;right:${pad}%;top:50%;transform:translateY(-50%)">${sheet("A", 1)}</div>`;
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:40px;left:0;right:0;text-align:center;font-size:17px">${state.lang === "ja" ? "送るサイズ" : "Share size"}</div>
+        <div class="abs" style="left:12px;right:12px;top:78px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end">
+          ${card("2/3", state.lang === "ja" ? "シート" : "Sheet", "2:3 · 1200×1800", `<div style="position:absolute;inset:0">${sheet("A", 1)}</div>`, false)}
+          ${card("4/5", state.lang === "ja" ? "フィード" : "Feed", "4:5 · 1080×1350", onBg(12), true)}
+          ${card("9/16", state.lang === "ja" ? "ストーリー" : "Story", "9:16 · 1080×1920", onBg(6), false)}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px">
+          <div style="font-size:11px;font-weight:700">${state.lang === "ja" ? "Instagram ストーリーは自動で 9:16、フィードは 4:5。LINE・メッセージ・保存・プリントは元の 2:3 のまま。" : "Instagram Story picks 9:16 and the feed 4:5 by itself. LINE, Messages, Save and Print keep the 2:3 sheet."}</div>
+          <div class="mini">${state.lang === "ja" ? "シートはテーマの背景の上に置かれ、切り取られません。" : "The sheet sits on its theme background; nothing is cropped."}</div></div>`;
+    },
+    album() {
+      const ja = state.lang === "ja";
+      const tpl = ["A", "B", "C", "A", "C", "B"];
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs" style="top:38px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center"><span class="h-disp" style="font-size:22px">${t("album")}</span><span class="gl pill">▶︎ ${ja ? "スライドショー" : "Slideshow"}</span></div>
+        <div class="abs" style="top:72px;left:12px;right:12px;display:grid;gap:6px">
+          <div class="field">🔍 ${ja ? "名前・テーマ・日付で検索" : "Search names, themes, dates"}</div>
+          <div class="seg-in" style="background:rgba(0,0,0,.06);border-radius:999px">${[ja ? "日付" : "Date", ja ? "友だち" : "Friends", ja ? "テーマ" : "Theme", "★"].map((x, k) => `<b class="${k === 1 ? "on" : ""}">${x}</b>`).join("")}</div></div>
+        <div class="abs" style="left:12px;right:12px;top:${isPad() ? 140 : 146}px;display:grid;gap:6px">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[1]}"></span>${nm(1)} · 4</div>
+          <div style="display:grid;grid-template-columns:repeat(${isPad() ? 5 : 3},1fr);gap:10px">
+          ${tpl.slice(0, isPad() ? 5 : 3).map((k, i) => `<div style="display:grid;gap:3px;position:relative">${sheet(k, i % 6, [0, 1, 2, 3])}<span style="position:absolute;right:3px;top:2px;font-size:12px">${i === 0 ? "★" : ""}</span><div class="mini">11.${27 - i * 3}</div></div>`).join("")}</div></div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:flex;justify-content:space-around;font-weight:800;font-size:11px">
+          <span>${t("reopen")}</span><span>${t("share")}</span><span>${t("print")}</span><span style="color:#d92d4c">${t("delete")}</span></div>`;
+    },
+    weak() {
+      const ppl = [{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }, { i: 3, pose: "peace", weak: true, tag: true }];
+      return `${scene(ppl, { bottom: 18, width: isPad() ? 22 : 34 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:grid;gap:2px"><div style="font-weight:800;font-size:12px">◔ ${t("weak")}</div><div class="mini">${t("catchUp")}</div></div>
+        <div class="abs" style="bottom:14px;left:12px">${micBtn(true)}</div>`;
+    },
+    hostGone() {
+      return `${scene([{ i: 1, pose: "peace" }, { i: 2, pose: "peace" }], { bottom: 20, width: isPad() ? 26 : 40 })}<div class="scrim"></div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%;top:30%" : "left:12px;right:12px;top:34%"};display:grid;gap:6px;text-align:center">
+          <div class="h-disp" style="font-size:40px;color:var(--pop)">0:14</div><div style="font-weight:800;font-size:13px">${t("hostGone")}</div><div class="mini">${t("hostEnd")}</div></div>`;
+    },
+    micDenied() {
+      return `${scene([{ i: 0, pose: "peace", talk: true }, { i: 2, pose: "wave" }], { bottom: 20, width: isPad() ? 26 : 40 })}
+        <div class="abs" style="top:36px;left:12px;display:flex;gap:6px;align-items:center">${micBtn(false)}<span class="gl pill">${t("micOff")}</span></div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:16px;display:flex;gap:8px;align-items:center"><span style="font-size:18px">🔈</span><span class="mini" style="color:var(--ink)">${t("sameRoom")}</span></div>`;
+    },
+    camDenied() {
+      return `<div class="scene" style="background:var(--solid)">${decoFor(state.theme)}</div>
+        <div class="abs gl pad" style="${isPad() ? "left:28%;right:28%;top:30%" : "left:14px;right:14px;top:34%"};display:grid;gap:10px;text-align:center">
+          <div style="font-size:34px">📷</div><div style="font-weight:800;font-size:14px">${t("camDenied")}</div><div class="gl prom btn">${t("openSettings")}</div></div>`;
+    },
+    guestLeft() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }, { i: 2, pose: "peace" }], { bottom: 16, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:grid;gap:2px"><div style="font-weight:800;font-size:12px">👋 ${t("left")}</div><div class="mini">${t("leftBody")}</div></div>`;
+    },
+    rejoin() {
+      return `${screens.rakugaki({ role: "guest" })}<div class="abs gl pad" style="left:12px;right:12px;top:${isPad() ? 10 : 100}px;font-weight:800;font-size:12px;text-align:center">${t("rejoin")}</div>`;
+    },
+    lowStorage() {
+      return `${screens.reveal({ tpl: "A" })}<div class="scrim"></div>
+        <div class="abs gl pad" style="${isPad() ? "left:28%;right:28%;top:30%" : "left:14px;right:14px;top:36%"};display:grid;gap:8px;text-align:center">
+          <div style="font-weight:800;font-size:14px">${t("lowStorage")}</div><div class="mini">${t("freeUp")}</div><div class="gl prom btn">${t("tryAgain")}</div></div>`;
+    }
+  };
+
+
+  // ---------- boards added from the gap audit ----------
+  const modal = (bg, inner, top) => `${bg}<div class="scrim"></div><div class="abs gl pad" style="${isPad() ? "left:26%;right:26%;top:" + (top ?? 22) + "%" : "left:14px;right:14px;top:" + (top ?? 30) + "%"};display:grid;gap:9px;text-align:center;z-index:5">${inner}</div>`;
+  const row2 = (a, b) => `<div style="display:grid;grid-template-columns:1fr 1.3fr;gap:7px">${a}${b}</div>`;
+  const btn = (l, prom) => `<div class="gl ${prom ? "prom " : ""}btn">${l}</div>`;
+  const listRow = (i, label, right) => `<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span style="width:10px;height:10px;border-radius:50%;background:${COLORS[i]}"></span>${label}<span class="mini" style="margin-left:auto">${right}</span></div>`;
+  const setRow = (icon, label, right) => `<div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;padding:7px 0;border-bottom:1px solid var(--chip-soft)"><span style="width:20px;text-align:center">${icon}</span>${label}<span class="mini" style="margin-left:auto">${right}</span></div>`;
+  const bgScene = (ppl, w) => scene(ppl || [{ i: 0, pose: "peace" }], { bottom: 14, width: w || (isPad() ? 26 : 50) });
+
+  const gaps = {
+    firstLaunch() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 12 : 18}%;display:grid;justify-items:center;gap:10px;text-align:center">${mascot("wave", 96)}
+          <div class="h-disp" style="font-size:28px;color:#fff;-webkit-text-stroke:3px var(--pop);paint-order:stroke fill">ピリクラ</div>
+          <div style="font-weight:800;font-size:14px;padding:0 24px">${L("Hi, I'm Piri! Let's make purikura.", "ピリだよ！ プリを撮ろう。")}</div></div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%" : "left:14px;right:14px"};bottom:18px;display:grid;gap:8px">
+          ${step(1, L("Pirikura uses your camera to take the photos. In Solo, nothing leaves your phone.", "写真を撮るのにカメラを使います。ひとりモードでは何も外に送りません。"))}
+          ${btn(L("Turn on the camera", "カメラをオンにする"), true)}<div class="mini" style="text-align:center">${L("iOS asks next. You can change it later in Settings.", "このあとiOSが確認します。設定でいつでも変更できます。")}</div></div>`;
+    },
+    modeNoCamera() {
+      return `<div class="scene" style="background:var(--solid)">${decoFor(state.theme)}</div>
+        <div class="abs" style="top:62px;left:0;right:0;display:flex;justify-content:center">${mascot("wave", 54)}</div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%;top:30%" : "left:14px;right:14px;top:30%"};display:grid;gap:8px;text-align:center">
+          <div style="font-weight:800;font-size:13px">${t("camDenied")}</div>${btn(t("openSettings"), true)}
+          <div class="mini">${L("Album and My stickers still work.", "アルバムとマイステッカーは使えます。")}</div></div>
+        <div class="abs" style="left:14px;right:14px;bottom:18px;display:grid;gap:8px;opacity:.5">${btn(t("solo"))}${btn(t("start"))}${btn(t("join"))}</div>`;
+    },
+    localNetwork() {
+      return modal(bgScene(), `<div style="font-size:26px">📶</div><div style="font-weight:800;font-size:13px">${L("Find friends nearby?", "近くの友だちを探しますか？")}</div>
+        <div class="mini">${L("Lets phones in the same room connect directly. Only used in Shoot Together.", "同じ部屋のスマホを直接つなぎます。みんなで撮るときだけ使います。")}</div>
+        ${btn(L("Continue", "つづける"), true)}${btn(L("Not now", "あとで"))}`);
+    },
+    photosPrompt() {
+      return modal(gapsRevealBg(), `<div style="font-size:26px">🖼</div><div style="font-weight:800;font-size:13px">${L("Save to your Photos?", "写真に保存しますか？")}</div>
+        <div class="mini">${L("Pirikura only adds photos. It never reads your library.", "追加するだけで、ライブラリは読みません。")}</div>${btn(L("Continue", "つづける"), true)}`);
+    },
+    photosDenied() {
+      return modal(gapsRevealBg(), `<div style="font-weight:800;font-size:13px">${L("Pirikura can't save to Photos", "写真に保存できません")}</div>
+        <div class="mini">${L("Allow adding photos in Settings, or share the sheet instead.", "設定で追加を許可するか、共有から送ってください。")}</div>${row2(btn(t("share")), btn(t("openSettings"), true))}`);
+    },
+    savedToast() {
+      return `${gapsRevealBg()}<div class="abs gl pad" style="left:14px;right:14px;top:40px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;z-index:5">✅ ${L("Saved your sheet and 8 decorated shots to Photos", "シートとデコした8枚を写真に保存しました")}</div>`;
+    },
+    settings() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:14px;font-size:22px">${L("Settings", "設定")}</div>
+        <div class="abs" style="left:14px;right:14px;top:80px;display:grid">
+          ${setRow("@", L("Username", "ユーザー名"), handle(0))}${setRow("🙂", t("name"), nm(0))}${setRow("🔑", L("Recovery code", "復元コード"), L("iCloud Keychain on", "iCloudキーチェーン オン"))}${setRow("✨", L("Default beauty", "美肌の初期値"), t("natural"))}${setRow("🎨", L("Default theme", "テーマの初期値"), L("Last used", "前回のもの"))}
+          ${setRow("♪", L("Music and booth sounds", "BGMと効果音"), L("On (silent switch mutes)", "オン（マナーモードで消音）"))}${setRow("📳", L("Haptics", "触覚"), L("On", "オン"))}
+          ${setRow("🎙", L("Microphone in Shoot Together", "マイク（みんなで撮る）"), L("Ask", "確認する"))}${setRow("🔒", L("Privacy: what leaves your phone", "プライバシー"), "›")}
+          ${setRow("📄", L("Licences and credits", "ライセンス"), "›")}${setRow("🗑", L("Delete all Pirikura data", "データをすべて削除"), "›")}</div>`;
+    },
+    licences() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:14px;font-size:20px">${L("Licences and credits", "ライセンス")}</div>
+        <div class="abs" style="left:14px;right:14px;top:78px;display:grid">
+          ${setRow("🧸", L("Piri, the mascot", "ピリ（マスコット）"), L("Original, © Pirikura", "オリジナル"))}${setRow("✨", L("Sticker packs", "スタンプ"), L("Original / CC0, per item", "オリジナル・CC0"))}
+          ${setRow("🎵", L("Music and sounds", "BGM・効果音"), L("Original / CC0", "オリジナル・CC0"))}${setRow("🕺", L("Pose illustrations", "ポーズのイラスト"), L("Original", "オリジナル"))}
+          ${setRow("⬡", L("3D models", "3Dモデル"), L("Original / CC-BY, credited", "オリジナル・CC-BY"))}${setRow("🔤", L("Fonts", "フォント"), "SIL OFL")}</div>
+        <div class="abs mini" style="left:14px;right:14px;bottom:18px">${L("Every asset's licence is recorded; tap a row for the full list.", "すべての素材のライセンスを記録しています。")}</div>`;
+    },
+    guestName() {
+      return `${scene([{ i: 0, pose: "peace", tag: true }, { i: 1, pose: "wave", tag: true }], { bottom: isPad() ? 8 : 48, width: isPad() ? 22 : 36 })}
+        <div class="abs gl pill" style="top:36px;left:12px">${t("booth")} · ${t("theme")}: ${L("Kawaii pastel", "カワイイパステル")}</div>
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:80px;width:42%" : "left:10px;right:10px;bottom:16px"};display:grid;gap:8px">
+          <div class="mini">${t("name")}</div><div class="field">${nm(2)}<span style="opacity:.5">|</span></div>
+          <div class="mini">${L("Someone's already called Mei? We'll add a letter: Mei R.", "同じ名前がいたら「めいR」のように区別します。")}</div>
+          ${btn("🙌 " + t("imIn"), true)}</div>`;
+    },
+    joinError() {
+      return modal(`<div class="scene">${decoFor(state.theme)}</div>`, `<div style="font-size:26px">🙅</div><div style="font-weight:800;font-size:13px">${L("That booth is full", "このブースは満員です")}</div>
+        <div class="mini">${L("Booths hold 6 people. Other messages here: wrong code, code expired, booth already shooting, booth ended.", "ブースは6人まで。ほかに：コードちがい・期限切れ・撮影中・終了。")}</div>${btn(L("Try another code", "別のコードを入れる"), true)}`);
+    },
+    qrScan() {
+      return `<div class="scene" style="background:linear-gradient(160deg,#6d6156,#3d352f)"></div>
+        <div class="abs" style="left:22%;right:22%;top:28%;aspect-ratio:1;border:3px solid #fff;border-radius:22px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"><div style="position:absolute;inset:18%;opacity:.85">${qr()}</div></div>
+        <div class="abs gl pad" style="left:14px;right:14px;bottom:18px;display:grid;gap:6px;text-align:center"><b style="font-size:12px">${L("Point at your friend's QR", "友だちのQRに向けてね")}</b>${btn(L("Type the code instead", "コードを入力"))}</div>`;
+    },
+    hostManage() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "wave", tag: true }, { i: 2, pose: "peace", tag: true }], { bottom: isPad() ? 8 : 46, width: isPad() ? 22 : 34 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:70px;width:40%" : "left:10px;right:10px;bottom:16px"};display:grid;gap:8px">
+          <b style="font-size:12px">${nm(2)}</b>${btn("🔇 " + t("hostMute").replace(nm(2) === "れん" ? "れん" : "Ren", nm(2)))}${btn("👋 " + L("Remove from booth", "ブースから外す"))}
+          <div class="mini">${L("Removed friends leave right away and disappear from later shots.", "外された人はすぐ退出し、このあとの写真には入りません。")}</div></div>`;
+    },
+    hostAlone() {
+      return `${scene([{ i: 0, pose: "wave" }], { bottom: isPad() ? 6 : 50, width: isPad() ? 26 : 50 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:80px;width:40%" : "left:10px;right:10px;bottom:16px"};display:grid;gap:8px">
+          <div style="font-weight:800;font-size:12px">${L("Waiting for friends…", "友だちを待っています…")}</div>
+          <div style="opacity:.5">${btn(t("startShoot"), true)}</div><div class="mini">${L("Start needs at least one friend. Or shoot Solo instead.", "スタートには1人以上必要です。ひとりで撮ることもできます。")}</div>${btn(t("solo"))}</div>`;
+    },
+    soloToGroup() {
+      return `${scene([{ i: 0, pose: "peace" }], { bottom: isPad() ? 6 : 50, width: isPad() ? 26 : 50 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:60px;width:42%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <b style="font-size:12px">${L("Booth open: shots 1–2 stay as you, solo", "ブースを開きました：1〜2枚目はひとりのまま")}</b>
+          <div style="display:flex;gap:10px;align-items:center">${qr()}<div class="h-disp" style="font-size:20px">QPX 47K</div></div>
+          ${btn(L("Continue when friends are in", "友だちが入ったら再開"), true)}</div>`;
+    },
+    leave() {
+      return modal(bgScene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], isPad() ? 22 : 36), `<div style="font-weight:800;font-size:13px">${L("Leave the booth?", "ブースを出ますか？")}</div>
+        <div class="mini">${L("You keep the shots taken so far. You'll disappear from later shots, and your voice and cut-out stop at once.", "これまでの写真は残ります。このあとの写真には入らず、声と切り抜きはすぐ止まります。")}</div>
+        ${row2(btn(L("Stay", "のこる")), btn(L("Leave", "出る"), true))}<div class="mini">${L("Host: End booth for everyone", "ホスト：みんなのブースを終了")}</div>`);
+    },
+    offlineInvite() {
+      return modal(bgScene(), `<div style="font-size:26px">📵</div><div style="font-weight:800;font-size:13px">${L("No connection", "接続がありません")}</div>
+        <div class="mini">${L("Shoot Together needs Wi-Fi or mobile data. Solo keeps working offline.", "みんなで撮るにはWi-Fiかモバイル通信が必要。ひとりはオフラインでも使えます。")}</div>${btn(L("Keep shooting Solo", "ひとりで続ける"), true)}`);
+    },
+    dragScene() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 2, pose: "peace" }, { i: 1, pose: "wave", tag: true }], { bottom: 14, width: isPad() ? 22 : 32 })}
+        <div class="abs" style="left:${isPad() ? 56 : 62}%;bottom:${isPad() ? 46 : 38}%;font-size:24px">✋</div>
+        <div class="abs gl pad" style="top:34px;left:12px;right:12px;display:grid;gap:4px">
+          ${step(1, L("Hold yourself and drag to swap places or step forward", "自分を長押ししてドラッグ：場所の入れ替えや前に出る"))}
+          ${step(2, L("The host can move anyone", "ホストは誰でも動かせます"))}</div><div class="abs" style="bottom:14px;left:12px">${micBtn(true)}</div>`;
+    },
+    poseGallery() {
+      const items = [["wave", L("Wave down the row", "順番にウェーブ")], ["peace", L("Lean to the centre", "まん中に寄る")], ["half", L("Back to back", "背中あわせ")], ["heart", L("Half a heart each", "ハートを半分ずつ")]];
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:42px;left:0;right:0;text-align:center;font-size:18px">${L("Poses only friends can do", "みんなでしかできないポーズ")}</div>
+        <div class="abs" style="left:12px;right:12px;top:84px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${items.map(([p, l]) => `<div class="gl" style="padding:8px;border-radius:16px;display:grid;justify-items:center;gap:4px">${mascot(p === "half" ? "wave" : p, 52)}<b style="font-size:11px;text-align:center">${l}</b></div>`).join("")}</div>
+        <div class="abs gl pad mini" style="left:12px;right:12px;bottom:14px">${L("The booth mixes classic single poses with these when two or more are in. Framing changes between close-ups and half-body.", "2人以上のときは、これらを定番ポーズにまぜます。アップと半身を切り替えます。")}</div>`;
+    },
+    props3D() {
+      return `${scene([{ i: 0, pose: "peace", fx: "sparkle" }], { bottom: 30, width: isPad() ? 30 : 56 })}
+        <div class="abs" style="left:${isPad() ? 40 : 36}%;top:${isPad() ? 14 : 32}%;font-size:${isPad() ? 30 : 38}px;transform:rotate(-8deg)">👑</div>
+        <div class="abs gl" style="left:10px;right:10px;bottom:14px;padding:9px;display:grid;gap:7px">
+          <div class="mini" style="color:var(--ink)">${L("3D props (follow your face)", "3D小物（顔に追従）")}</div>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;text-align:center;font-size:18px">${["👑", "🕶", "🎩", "🎀", "😺", "🐻"].map((e, k) => `<span class="gl" style="border-radius:12px;padding:5px 0;${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : ""}">${e}</span>`).join("")}</div></div>`;
+    },
+    stillWait() {
+      return `<div style="position:absolute;inset:0">${shotArt(0, false)}</div>
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800">◔ ${L("Waiting for Hana's photo… 2 s", "はなの写真を待っています… 2秒")}</div>
+        <div class="abs mini" style="left:12px;right:12px;bottom:18px;color:#fff">${L("If it's still late, the shot is made now and Hana is patched in when her photo arrives.", "間に合わないときは先に合成し、届いたらはなを追加します。")}</div>`;
+    },
+    redoRequest() {
+      return `<div style="position:absolute;inset:0">${shotArt(3, false)}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;top:${isPad() ? 30 : 40}%;display:grid;gap:8px;text-align:center">
+          <b style="font-size:12px">${L("Mei asks to redo shot 4", "めいが4枚目の撮り直しをリクエスト")}</b>${row2(btn(L("Keep it", "このまま")), btn(L("Redo shot 4", "4枚目を撮り直す"), true))}<div class="mini">${L("Only the host sees this.", "ホストだけに表示されます。")}</div></div>`;
+    },
+    noCleanCutout() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 4, pose: "wave" }], { bottom: 14, width: isPad() ? 24 : 40 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:grid;gap:6px">
+          <b style="font-size:12px">${L("Someone else is in your frame", "もう一人写っています")}</b>
+          ${row2(btn(L("Hide them", "消す")), btn(L("They're with me", "いっしょに撮る"), true))}
+          <div class="mini">${L("Also shown for a busy background or a pet. Hidden people never leave your phone.", "背景がごちゃごちゃ・ペットのときも表示。消した人は外に送られません。")}</div></div>`;
+    },
+    timeUp() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:10px;right:10px;top:66px;height:52%;border-radius:14px;overflow:hidden;border:3px solid #fff">${shotArt(1)}
+          <svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" style="z-index:3" aria-hidden="true"><path d="M10 70 C 24 50, 34 80, 50 60" stroke="#2ef2ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="abs gl timer" style="top:34px;left:12px">0:00</div>
+        <div class="abs gl pad" style="left:10px;right:10px;bottom:14px;display:grid;gap:6px;text-align:center"><b class="h-disp" style="font-size:18px">${L("Pens down!", "ペンを置いて！")}</b>
+          <div class="mini">${L("A stroke in progress finishes where your finger was. Next: choose your sheet.", "描きかけの線は指の位置で止まります。次はシート選び。")}</div>${btn(t("chooseSheet"), true)}</div>`;
+    },
+    handwrite() {
+      return decorate(`<svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" style="z-index:3" aria-hidden="true"><path d="M20 40 c4 -10 10 -10 8 2 c-2 10 6 6 10 -2 m6 -6 c0 10 2 12 6 4 m6 -10 c-6 8 2 14 6 4" stroke="#ff4f9a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+        `${tabs([L("Type", "入力"), L("Handwrite", "手書き")], 1)}<div style="height:70px;border-radius:12px;border:2px dashed var(--chip-soft);display:grid;place-items:center" class="mini">${L("Write here with your finger or Apple Pencil", "指やApple Pencilでここに書く")}</div>
+         <div style="display:flex;gap:4px;flex-wrap:wrap">${[L("Outline", "ふちどり"), L("Neon", "ネオン"), L("Glitter", "ラメ")].map((x, k) => `<span class="pill" style="${k === 0 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${x}</span>`).join("")}</div>${btn(L("Place on the shot", "写真に置く"), true)}`);
+    },
+    aiWorking() {
+      return decorate(`<div style="position:absolute;inset:0;filter:blur(2px) saturate(1.4)">${shotArt(1, false)}</div><div class="abs" style="inset:0;display:grid;place-items:center"><div class="gl pill" style="font-size:12px">🪄 ${L("Applying Anime… 3 s", "アニメ風に変換中… 3秒")}</div></div>`,
+        `${tabs([L("Art styles", "アートスタイル"), L("AI background", "AI背景")], 0)}
+         <div class="gl pad" style="display:grid;gap:4px"><b style="font-size:11px">${L("On phones without Apple Intelligence", "Apple Intelligence 非対応の端末")}</b><div class="mini">${L("Playground styles are replaced by on-device styles (Comic, Pop art). The button never does nothing.", "Playgroundスタイルの代わりに端末内のスタイル（コミック・ポップアート）を表示。")}</div></div>
+         <div class="mini">${L("If a style fails, the shot is left as it was and you can try again.", "失敗したら元のまま。もう一度試せます。")}</div>`, { top: 52, h: 38 });
+    },
+    genmojiFallback() {
+      return decorate("", `${tabs([t("stickers"), t("emoji"), t("genmoji"), L("Mine", "マイ"), t("threeD"), L("Scan", "スキャン")], 2)}
+         <div class="gl pad mini" style="color:var(--ink)">${L("Genmoji isn't on this phone, so here are emoji and your own stickers instead.", "この端末にはジェン文字がないので、絵文字とマイステッカーを表示しています。")}</div>
+         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:20px;text-align:center">${["🐰", "💖", "✨", "🍓", "🎀", "🌸"].map(e => `<span class="gl" style="border-radius:10px;padding:3px 0">${e}</span>`).join("")}</div>`);
+    },
+    pickSix() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:42px;left:0;right:0;text-align:center;font-size:18px">${L("Pick six for your sheet", "シートに使う6枚をえらぶ")}</div>
+        <div class="abs" style="left:12px;right:12px;top:84px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${[0, 1, 2, 3, 4, 5, 0, 1].map((k, n) => `<div class="thumb ${n < 6 && n !== 2 ? "on" : ""}" style="aspect-ratio:3/4">${shotArt(k)}<span style="position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:${n < 6 && n !== 2 ? "var(--pop)" : "rgba(255,255,255,.7)"};color:#fff;font-size:10px;display:grid;place-items:center">${n < 6 && n !== 2 ? "✓" : ""}</span></div>`).join("")}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px"><div class="mini" style="color:var(--ink)">5 / 6 · ${L("all 8 decorated shots still save to Photos", "8枚すべて写真に保存されます")}</div>${btn(L("Next", "つぎへ"), true)}</div>`;
+    },
+    longNames() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "30%" : "16%"};right:${isPad() ? "30%" : "16%"};top:48px">${sheet("A", 1, [0, 1, 2, 3, 4, 5])}</div>
+        <div class="abs gl pad mini" style="left:12px;right:12px;bottom:14px;color:var(--ink)">${L("Six long names: the title band shrinks the type, then wraps to two lines; it never cuts a name.", "長い名前が6人分：文字を小さくし、2行に。名前は切りません。")}</div>`;
+    },
+    autoChoose() {
+      return `${screens.sheets({ tpl: "A", role: "host" })}<div class="abs gl pad" style="left:12px;right:12px;top:${isPad() ? 10 : 64}px;font-size:11px;font-weight:800;text-align:center;z-index:5">⏱ ${L("0:20 left to choose, then Spotlight with your most-decorated shot", "のこり0:20。決めないとスポットライト＋いちばんデコった1枚に")}</div>`;
+    },
+    sessionEnd() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 10 : 16}%;display:grid;justify-items:center;gap:8px">${mascot("peace", 80)}<div class="h-disp" style="font-size:24px">${L("That's a wrap!", "おつかれさま！")}</div></div>
+        <div class="abs gl pad" style="${isPad() ? "left:24%;right:24%" : "left:14px;right:14px"};bottom:18px;display:grid;gap:7px">
+          ${step("✓", L("Kept on your phone: your sheet and decorated shots", "あなたのスマホに残るもの：シートとデコ写真"))}
+          ${step("✕", L("Deleted: raw shots, friends' cut-outs and streams. Voice was never recorded.", "削除：元の写真、友だちの切り抜きと映像。音声は録音していません。"))}
+          ${btn(L("Done", "おわり"), true)}</div>`;
+    },
+    albumDetail() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs" style="top:38px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center"><b>‹ ${t("album")}</b><span class="mini">2026.11.27 · ${nm(0)} ${nm(1)} ${nm(2)} ${nm(3)}</span></div>
+        <div class="abs" style="left:${isPad() ? "6%" : "22%"};right:${isPad() ? "56%" : "22%"};top:70px">${sheet("B", 1)}</div>
+        <div class="abs" style="${isPad() ? "right:12px;top:70px;width:46%" : "left:12px;right:12px;bottom:70px"}"><div class="thumbs" style="height:44px">${[0, 1, 2, 3, 4, 5].map(k => `<div class="thumb" style="aspect-ratio:auto">${shotArt(k)}</div>`).join("")}</div></div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:flex;justify-content:space-around;font-weight:800;font-size:11px"><span>▶︎</span><span>${t("share")} 2:3·4:5·9:16</span><span>${t("print")}</span><span style="color:#d92d4c">${t("delete")}</span></div>`;
+    },
+    deleteConfirm() {
+      return modal(`<div class="scene" style="background:var(--solid)"></div>`, `<div style="font-weight:800;font-size:13px">${L("Delete this sheet and its shots?", "このシートと写真を削除しますか？")}</div>
+        <div class="mini">${L("It's removed from Pirikura on this phone. Copies already saved to Photos or shared stay where they are.", "このスマホのピリクラから消えます。写真に保存・共有したものは残ります。")}</div>${row2(btn(L("Cancel", "キャンセル")), `<div class="gl btn" style="background:#d92d4c;color:#fff">${t("delete")}</div>`)}`);
+    },
+    albumEmpty() {
+      return `<div class="scene" style="background:var(--solid)">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:40px;left:14px;font-size:22px">${t("album")}</div>
+        <div class="abs" style="left:0;right:0;top:30%;display:grid;justify-items:center;gap:10px;text-align:center">${mascot("wave", 70)}<b style="font-size:13px">${L("No sheets yet", "まだシートがありません")}</b>${btn(L("Take your first purikura", "はじめてのプリを撮る"), true)}</div>`;
+    },
+    myStickers() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:14px;font-size:20px">🧸 ${L("My stickers", "マイステッカー")}</div>
+        <div class="abs" style="left:14px;right:14px;top:80px;display:grid;gap:8px">
+          ${tabs([L("2D scans", "2Dスキャン"), L("3D scans", "3Dスキャン")], 1)}
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><span class="gl" style="border-radius:14px;aspect-ratio:1;padding:8px">${bear()}</span>
+            <span class="gl" style="border-radius:14px;aspect-ratio:1;display:grid;place-items:center;font-size:11px;font-weight:800;text-align:center">＋<br>${L("Make a 3D sticker", "3Dをつくる")}</span></div>
+          <div class="mini">${L("Long-press to delete. On phones without LiDAR, Make a 3D sticker is replaced by 2D scan and the 3D pack.", "長押しで削除。LiDARのない端末では2Dスキャンと3Dパックを使います。")}</div></div>`;
+    },
+    scanFail() {
+      return modal(`<div class="scene" style="background:linear-gradient(160deg,#3d352f,#1e1a17)"></div>`, `<div style="font-size:26px">🌙</div><div style="font-weight:800;font-size:13px">${L("Too dark to finish the scan", "暗くてスキャンできません")}</div>
+        <div class="mini">${L("Add light and walk the ring again. Your progress is kept. Other messages: object moved, not enough space to build.", "明るくして、もう一度まわってね。進みは保存。ほかに：ものが動いた・容量不足。")}</div>${btn(L("Try again", "もう一度"), true)}`);
+    },
+    hostMuted() {
+      return `${scene([{ i: 0, pose: "peace", talk: true }, { i: 1, pose: "wave" }, { i: 2, pose: "peace" }], { bottom: 16, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800">🔇 ${L("Aoi muted you. Tap the mic to talk again.", "あおいがあなたをミュートしました。マイクをタップで再開。")}</div>
+        <div class="abs" style="left:0;right:0;bottom:${isPad() ? 8 : 12}%;display:flex;justify-content:center;gap:40px;font-size:12px"><span class="gl pill">🔇 ${nm(1)}</span></div>
+        <div class="abs" style="bottom:14px;left:12px">${micBtn(false)}</div>`;
+    },
+    callPause() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], { bottom: 16, width: isPad() ? 24 : 38 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:grid;gap:3px"><b style="font-size:12px">📞 ${L("Voice paused for your call", "通話中のため音声を一時停止")}</b><div class="mini">${L("It comes back by itself when the call ends; the booth keeps going.", "通話が終わると自動で戻ります。ブースはそのまま続きます。")}</div></div>
+        <div class="abs gl pill" style="bottom:16px;right:12px">🎧 AirPods · ${L("tap to switch to speaker", "タップでスピーカー")}</div>`;
+    },
+    sameRoomMixed() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }, { i: 2, pose: "wave", talk: true }], { bottom: 20, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px">
+          ${listRow(1, `${nm(1)} · ${L("same room: voice off between you", "同じ部屋：ふたりの間は音声オフ")}`, `<span style="width:30px;height:18px;border-radius:9px;background:var(--chip-soft);display:inline-block"></span>`)}
+          ${listRow(2, `${nm(2)} · ${L("elsewhere: voice on", "別の場所：音声オン")}`, "🔊")}
+          <div class="mini">${L("Turn voice on for a same-room friend only with headphones, or it will echo.", "同じ部屋の人と音声をつなぐのは、イヤホンのときだけにしてね。")}</div></div>`;
+    },
+    reconnecting() {
+      return `${scene([{ i: 0, pose: "peace", weak: true }, { i: 1, pose: "peace", weak: true }], { bottom: 16, width: isPad() ? 24 : 38 })}
+        <div class="abs gl pad" style="top:36%;left:${isPad() ? "26%" : "14px"};right:${isPad() ? "26%" : "14px"};display:grid;gap:5px;text-align:center"><b style="font-size:13px">◌ ${L("Reconnecting…", "再接続中…")}</b><div class="mini">${L("Your decorations are safe on this phone and sync when you're back.", "デコはこのスマホに保存。戻ったら同期します。")}</div></div>`;
+    },
+    hostHot() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }, { i: 2, pose: "peace" }], { bottom: 16, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="top:36px;left:12px;right:12px;display:grid;gap:3px"><b style="font-size:12px">🌡 ${L("Aoi's phone is getting warm", "あおいのスマホが熱くなっています")}</b><div class="mini">${L("The live preview drops to 20 fps to cool down; photos stay full quality. Low battery shows the same way.", "冷やすためプレビューを20fpsに。写真の画質はそのまま。電池残量が少ないときも同様に表示。")}</div></div>`;
+    },
+    twoPeople() {
+      return `<div style="position:absolute;inset:0">${shotArt(2, false)}</div><div class="abs gl pill" style="top:36px;left:12px">✓ 6 / 6 · 2 ${t("people")}</div>`;
+    },
+    a11yText() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:12px;right:12px;top:40px;display:grid;gap:10px">
+          <div class="h-disp" style="font-size:30px;line-height:1.1">${t("start")}</div>
+          <div class="gl pad" style="display:grid;gap:8px"><div style="font-size:20px;font-weight:800">${t("beauty")}</div>
+            <div style="display:grid;gap:6px">${["off", "natural", "kawaii", "max"].map(k => `<div class="gl" style="padding:10px;border-radius:14px;font-size:18px;font-weight:800;${k === "natural" ? "box-shadow:0 0 0 2px var(--pop)" : ""}">${t(k)}</div>`).join("")}</div></div>
+          <div class="mini" style="font-size:13px">${L("Largest text size: segmented controls become lists, nothing is cut off.", "最大の文字サイズ：切り替えはリストに。文字は切れません。")}</div></div>`;
+    },
+    splitView() {
+      const saved = state.device; state.device = "padP";
+      const inner = screens.rakugaki({ role: "solo" }); state.device = saved;
+      return `<div class="abs th-${state.theme}" style="left:0;top:0;bottom:0;width:50%;overflow:hidden"><div style="position:relative;width:100%;height:100%">${inner}</div></div>
+        <div class="abs" style="left:50%;top:0;bottom:0;width:6px;background:#111"></div>
+        <div class="abs" style="right:0;top:0;bottom:0;width:calc(50% - 6px);background:#f2f2f7;color:#222;padding:40px 14px;font:600 11px var(--body)">${L("Another app", "ほかのアプリ")}<div style="margin-top:10px;height:8px;border-radius:4px;background:#d8d8de;width:70%"></div><div style="margin-top:6px;height:8px;border-radius:4px;background:#d8d8de;width:50%"></div></div>`;
+    },
+    stageManager() {
+      const saved = state.device; state.device = "ipad";
+      const inner = screens.sheets({ role: "solo", tpl: "A" }); state.device = saved;
+      return `<div class="abs" style="inset:0;background:linear-gradient(160deg,#4a4f6a,#20222e)"></div>
+        <div class="abs" style="left:4%;top:24%;width:12%;height:22%;border-radius:8px;background:#e9e9ef;opacity:.7"></div><div class="abs" style="left:4%;top:52%;width:12%;height:22%;border-radius:8px;background:#e9e9ef;opacity:.7"></div>
+        <div class="abs th-${state.theme}" style="left:22%;top:10%;width:64%;height:78%;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4)"><div style="position:relative;width:100%;height:100%">${inner}</div></div>`;
+    },
+    reduceMotion() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "peace" }], { bottom: 12, width: isPad() ? 24 : 40 })}<div class="flash" style="opacity:.35"></div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%" : "left:12px;right:12px"};bottom:14px;display:grid;gap:5px">
+          <b style="font-size:12px">${L("With Reduce Motion on", "視差効果を減らす がオンのとき")}</b>
+          ${step("·", L("The flash becomes a soft fade (shown here)", "フラッシュはやさしいフェードに（この画面）"))}
+          ${step("·", L("No hero wiggle, no confetti; Piri stands still", "ゆらゆら・紙吹雪なし。ピリは止まったまま"))}
+          ${step("·", L("Animated stickers show their first frame; the animated sheet plays only when you tap it", "動くスタンプは最初のコマで表示。動くシートはタップで再生"))}</div>`;
+    },
+    a11yVoiceOver() {
+      return `${screens.shootPrompt({ role: "solo" })}
+        <div class="abs" style="left:10px;right:10px;top:32px;height:68px;border:3px solid #1a73ff;border-radius:16px;z-index:6"></div>
+        <div class="abs" style="left:10px;right:10px;bottom:${isPad() ? 10 : 60}px;background:#111;color:#fff;border-radius:12px;padding:8px 10px;font:600 11px var(--body);z-index:6">🔊 “${L("Pose 2 of 6, Heart hands. Copy Piri. Shot in 3 seconds.", "ポーズ 2/6、ハートの手。ピリのまねをしてね。3秒後に撮影。")}”</div>`;
+    }
+  };
+
+  const handle = i => "@" + ["aoi.pika", "mei_mei", "ren.r", "hana_chan", "sora22", "yuki.y"][i];
+  const avatar = (i, size = 30) => `<span style="width:${size}px;height:${size}px;border-radius:50%;background:${COLORS[i]};color:#fff;display:inline-grid;place-items:center;font:800 ${Math.round(size * .42)}px var(--body);flex:none">${nm(i).slice(0, 1)}</span>`;
+  const idn = {
+    claimName() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:0;right:0;top:44px;display:grid;justify-items:center;gap:6px">${mascot("peace", 64)}<div class="h-disp" style="font-size:20px">${L("Pick your @username", "@ユーザー名をきめよう")}</div></div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%" : "left:14px;right:14px"};top:${isPad() ? 34 : 30}%;display:grid;gap:7px">
+          <div class="field" style="display:flex;justify-content:space-between"><span>@mei_pika</span><span style="color:#16a34a">✓ ${L("free", "OK")}</span></div>
+          <div class="mini">${L("3–20 letters, numbers, dots or underscores. Friends see it when they tap you; you can change it any time.", "英数字・ドット・アンダーバーで3〜20文字。タップした友だちに表示。いつでも変更できます。")}</div>
+          <div class="mini">${t("name")}</div><div class="field">${nm(1)}</div>
+          <div style="display:flex;gap:6px;align-items:center"><span class="mini">${L("Avatar", "アバター")}</span>${[1, 2, 3].map(i => avatar(i, 26)).join("")}<span class="gl pill">🧸</span></div>
+          ${btn(L("Claim @mei_pika", "@mei_pika にする"), true)}</div>
+        <div class="abs mini" style="left:14px;right:14px;bottom:16px;text-align:center">${L("No email or password. Saved in your iCloud Keychain.", "メールもパスワードも不要。iCloudキーチェーンに保存。")}</div>`;
+    },
+    claimTaken() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs gl pad" style="${isPad() ? "left:26%;right:26%" : "left:14px;right:14px"};top:30%;display:grid;gap:7px">
+          <div class="field" style="display:flex;justify-content:space-between"><span>@mei</span><span style="color:#d92d4c">✕ ${L("taken", "使用中")}</span></div>
+          <div class="mini">${L("Try one of these:", "こちらはどう？")}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${["@mei.pika", "@mei_2026", "@meimei.r"].map(h => `<span class="pill" style="background:var(--chip-soft);color:var(--chip-ink)">${h}</span>`).join("")}</div></div>`;
+    },
+    claimOffline() {
+      return modal(`<div class="scene">${decoFor(state.theme)}</div>`, `<div style="font-size:26px">📶</div><div style="font-weight:800;font-size:13px">${L("Connect once to get started", "はじめに一度だけ接続してね")}</div>
+        <div class="mini">${L("Claiming your @username needs the internet the first time. After that, Solo works with no connection at all.", "@ユーザー名の登録だけインターネットが必要。そのあとはひとりモードはオフラインで使えます。")}</div>${btn(L("Try again", "もう一度"), true)}`);
+    },
+    recoveryCode() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:14px;font-size:20px">${L("Recovery code", "復元コード")}</div>
+        <div class="abs gl pad" style="${isPad() ? "left:24%;right:24%" : "left:14px;right:14px"};top:84px;display:grid;gap:8px;text-align:center">
+          <div class="h-disp" style="font-size:20px;letter-spacing:.08em">K7QM-2XWP-9DHT-4RNA</div>
+          <div class="mini">${L("Only needed if you don't use iCloud Keychain. Save it somewhere safe: it shows once, and it moves @mei_pika to a new phone.", "iCloudキーチェーンを使わない人だけ必要。一度だけ表示。新しいスマホに @mei_pika を移せます。")}</div>
+          ${row2(btn(L("Copy", "コピー")), btn(L("I've saved it", "保存した"), true))}</div>`;
+    },
+    profileCard() {
+      return `${scene([{ i: 0, pose: "peace" }, { i: 1, pose: "wave", tag: true }, { i: 2, pose: "peace" }], { bottom: isPad() ? 8 : 50, width: isPad() ? 22 : 32 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:80px;width:40%" : "left:12px;right:12px;bottom:16px"};display:grid;gap:8px">
+          <div style="display:flex;gap:10px;align-items:center">${avatar(1, 40)}<div><b style="font-size:14px">${nm(1)}</b><div class="mini">${handle(1)}</div></div></div>
+          ${btn("＋ " + L("Invite to my circle", "わたしのサークルに招待"), true)}<div class="mini">${L("They get an invite to accept; nothing is shared until they do.", "相手が承認するまで何も共有されません。")}</div></div>`;
+    },
+    circles() {
+      const rows = [["🌸", L("Besties", "なかよし"), 5, L("Mei posted a sheet", "めいがシートを投稿")], ["🏫", L("Class 2-B", "2年B組"), 12, L("Take turns · 3 of 12 in", "順番に・12人中3人")], ["🎸", L("Band", "バンド"), 4, ""]];
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs" style="top:38px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center"><span class="h-disp" style="font-size:22px">${L("Circles", "サークル")}</span><span class="gl pill">＋ ${L("New circle", "つくる")}</span></div>
+        <div class="abs" style="left:14px;right:14px;top:84px;display:grid;gap:8px">${rows.map(([e, n, c, sub]) => `<div class="gl pad" style="display:flex;gap:10px;align-items:center"><span style="font-size:22px">${e}</span><div style="display:grid"><b style="font-size:13px">${n}</b><span class="mini">${c} ${t("people")}${sub ? " · " + sub : ""}</span></div><span style="margin-left:auto" class="mini">›</span></div>`).join("")}
+          <div class="mini">${L("Join a circle with an invite link or code. There's no search.", "サークルへは招待リンクかコードで参加。検索はありません。")}</div></div>`;
+    },
+    circleRing() {
+      return `${scene([{ i: 0, pose: "wave" }], { bottom: isPad() ? 6 : 52, width: isPad() ? 26 : 48 })}
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:70px;width:42%" : "left:12px;right:12px;bottom:14px"};display:grid;gap:7px">
+          <b style="font-size:12px">${L("Ring a circle", "サークルを呼ぶ")}</b>
+          <div class="gl pad" style="display:flex;gap:8px;align-items:center;box-shadow:0 0 0 2px var(--pop)"><span style="font-size:18px">🌸</span><b style="font-size:12px">${L("Besties", "なかよし")}</b><span class="mini" style="margin-left:auto">5 ${t("people")}</span></div>
+          <div style="display:flex;gap:4px">${[1, 2, 3, 4].map(i => avatar(i, 26)).join("")}</div>
+          ${btn("🔔 " + L("Ring them", "呼ぶ"), true)}<div class="mini">${L("They get a notification and join with one tap. The code and QR still work for anyone else.", "通知が届き、ワンタップで参加。コードとQRはほかの人にも使えます。")}</div></div>`;
+    },
+    ringNotice() {
+      return `<div class="scene" style="background:linear-gradient(180deg,#2b2340,#120f1c)"></div>
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 10 : 18}%;text-align:center;color:#fff;font:300 ${isPad() ? 50 : 56}px var(--body)">21:40</div>
+        <div class="abs" style="left:12px;right:12px;top:${isPad() ? 38 : 36}%;background:rgba(255,255,255,.85);color:#222;border-radius:18px;padding:10px 12px;display:grid;gap:3px">
+          <div style="display:flex;gap:8px;align-items:center;font:700 11px var(--body)"><span style="width:20px;height:20px;border-radius:5px;background:var(--pop)"></span>Pirikura<span style="margin-left:auto;opacity:.6">${L("now", "いま")}</span></div>
+          <b style="font-size:13px">${L("Aoi opened a booth for Besties 📸", "あおいが「なかよし」のブースを開きました 📸")}</b><span style="font-size:12px">${L("Tap to join with live voice", "タップしてボイス付きで参加")}</span></div>`;
+    },
+    circleTurns() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:46px;left:0;right:0;text-align:center;font-size:18px">🔁 ${L("Take turns with a circle", "サークルで順番に")}</div>
+        <div class="abs gl pad" style="${isPad() ? "left:24%;right:24%" : "left:12px;right:12px"};top:90px;display:grid;gap:8px">
+          <div class="gl pad" style="display:flex;gap:8px;align-items:center;box-shadow:0 0 0 2px var(--pop)"><span style="font-size:18px">🏫</span><b style="font-size:12px">${L("Class 2-B", "2年B組")}</b><span class="mini" style="margin-left:auto">12 ${t("people")}</span></div>
+          <div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px"><b class="on">${L("Pass-around", "パスまわし")}</b><b>${L("Relay", "リレー")}</b></div>
+          <div class="mini">${L("Encrypted to the 12 members, open for 7 days. People who join the circle later can't see it.", "メンバー12人だけに暗号化、7日間。あとから入った人には見えません。")}</div>
+          ${btn(L("Start and notify", "スタートして通知"), true)}</div>`;
+    },
+    circleFeed() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs" style="top:38px;left:14px;right:14px;display:flex;justify-content:space-between"><b>‹ 🌸 ${L("Besties", "なかよし")}</b><span class="mini">🔒 ${L("encrypted · 30 days", "暗号化・30日")}</span></div>
+        <div class="abs" style="left:14px;right:14px;top:70px;display:grid;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center">${avatar(1, 26)}<b style="font-size:12px">${nm(1)}</b><span class="mini">· 2h</span></div>
+          <div style="width:${isPad() ? 40 : 62}%;margin:0 auto">${sheet("C", 1)}</div>
+          <div style="display:flex;gap:10px;font-size:15px">💖 3 ✨ 1 😂 2 <span class="mini" style="margin-left:auto">💬 4</span></div>
+          <div class="gl pad" style="display:grid;gap:4px;font-size:11px"><span><b>${nm(2)}</b> ${L("the bunny ears!!", "うさ耳かわいい！")}</span><span><b>${nm(3)}</b> ${L("again next week?", "また来週もやろ？")}</span></div></div>`;
+    },
+    postApproval() {
+      return modal(gapsRevealBg(), `<b style="font-size:13px">${L("Post to Besties?", "「なかよし」に投稿？")}</b>
+        <div style="display:grid;gap:5px;text-align:left">${[[0, L("you", "あなた"), "✓"], [1, "", "✓"], [2, "", "⏳"], [3, "", "⏳"]].map(([i, x, m]) => listRow(i, `${nm(i)} ${x}`, m === "✓" ? L("approved ✓", "OK ✓") : L("waiting ⏳", "待ち ⏳"))).join("")}</div>
+        <div class="mini">${L("A group sheet posts once everyone in it approves. Solo sheets post straight away.", "みんなが写っているシートは全員のOKで投稿。ひとりのシートはすぐ投稿。")}</div>${btn(L("Ask everyone", "みんなに確認"), true)}`);
+    },
+    lockCapture() {
+      return `<div class="scene" style="background:#000"></div>${scene([{ i: 0, pose: "peace" }], { bottom: 16, width: isPad() ? 30 : 60 })}
+        <div class="abs gl pill" style="top:36px;left:12px">🔒 ${L("From the Lock Screen", "ロック画面から")} · 2 / 6</div>
+        <div class="abs" style="left:0;right:0;top:${isPad() ? 30 : 38}%;text-align:center"><span class="countdown">2</span></div>
+        <div class="abs gl pad mini" style="left:12px;right:12px;bottom:14px;color:var(--ink)">${L("Six quick shots with the booth's poses. They wait on this phone; unlock to decorate them in Pirikura.", "6枚をさっと撮影。スマホに保存され、ロック解除でらくがきへ。")}</div>`;
+    },
+    sharePlay() {
+      return `${screens.hostLobby()}<div class="abs gl pad" style="left:12px;right:12px;top:${isPad() ? 40 : 76}px;display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;z-index:5"><span style="font-size:16px">📞</span>${L("On a FaceTime call: start the booth with SharePlay and everyone on the call gets the invite", "FaceTime中ならSharePlayで、通話中のみんなに招待が届きます")}</div>`;
+    },
+    worldBackdrops() {
+      const worlds = ["linear-gradient(180deg,#8fd3ff,#fff 55%,#9be29b)", "linear-gradient(180deg,#2b1055,#d16ba5)", "linear-gradient(180deg,#ffe29f,#ff719a)", "linear-gradient(180deg,#a1ffce,#faffd1)"];
+      return decorate("", `<div style="font-weight:800;font-size:12px">▦ ${t("bg")}</div>${tabs([L("Theme", "テーマ"), L("Worlds", "ワールド"), "AI"], 1)}
+         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${worlds.map((g, k) => `<span style="aspect-ratio:3/4;border-radius:10px;background:${g};${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : "border:2px solid rgba(255,255,255,.7)"}"></span>`).join("")}</div>
+         <div class="mini">${L("Hand-illustrated worlds from Draw a World, drawn for Pirikura.", "Draw a World のイラストのワールド。")}</div>`);
+    }
+  };
+
+  // A postcard: one framed shot, a greeting band, theme frame. size "hagaki" (100×148) or "4x6".
+  function postcard(k = 1, size = "hagaki", greet) {
+    const g = greet ?? L("Thank you!", "ありがとう！");
+    return `<div style="position:relative;aspect-ratio:${size === "hagaki" ? "100/148" : "2/3"};background:var(--sheet-a);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.2);overflow:hidden">
+      <div style="position:absolute;inset:5%;border-radius:10px;background:var(--pop);box-shadow:inset 0 0 0 3px #fff"></div>
+      <div style="position:absolute;left:8%;right:8%;top:7%;bottom:24%;border-radius:8px;overflow:hidden;border:3px solid #fff">${shotArt(k)}</div>
+      ${decoFor(state.theme, .6)}
+      <div style="position:absolute;left:0;right:0;bottom:8%;text-align:center;font-family:var(--display);font-size:15px;color:#fff;-webkit-text-stroke:2.5px var(--pop2);paint-order:stroke fill">${g}</div>
+      <div style="position:absolute;right:7%;bottom:2.5%;font:700 7px var(--body);color:var(--chip-ink);opacity:.8">2026.11.27</div></div>`;
+  }
+  const pc = {
+    postcardStart() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:46px;left:0;right:0;text-align:center;font-size:20px">✉︎ ${L("Postcard", "ポストカード")}</div>
+        <div class="abs" style="${isPad() ? "left:25%;right:25%" : "left:14px;right:14px"};top:92px;display:grid;gap:9px">
+          ${["🙋 " + t("solo"), "✨ " + t("start"), "🔗 " + t("join")].map((x, k) => `<div class="gl" style="padding:13px;border-radius:20px;text-align:center;font-weight:800;font-size:14px;${k === 0 ? "box-shadow:0 0 0 2px var(--pop)" : ""}">${x}</div>`).join("")}
+          <div class="mini" style="text-align:center">${L("One pose, one shot, decorate it, then send or print it as a postcard. Live or take-turns booths work too.", "1ポーズ・1枚を撮ってデコして、ポストカードに。ライブや順番にでもOK。")}</div></div>`;
+    },
+    postcardDecorate() {
+      return decorate(`<span class="abs" style="left:8%;bottom:6%;right:8%;text-align:center;font-family:Mochiy Pop One,sans-serif;font-size:16px;color:#fff;-webkit-text-stroke:3px var(--pop);paint-order:stroke fill">${L("Happy New Year", "あけましておめでとう")}</span>`,
+        `<div style="font-weight:800;font-size:12px">${L("Greeting", "あいさつ")}</div>
+         <div style="display:flex;gap:4px;flex-wrap:wrap">${[L("Happy New Year", "あけましておめでとう"), L("Thank you!", "ありがとう！"), L("Happy birthday", "おたんじょうび"), L("Miss you", "会いたいな"), L("Custom…", "自由に…")].map((x, k) => `<span class="pill" style="${k === 0 ? "background:var(--pop);color:#fff" : "background:var(--chip-soft);color:var(--chip-ink)"}">${x}</span>`).join("")}</div>
+         <div class="mini">${L("New Year postcards offer the nengajo greetings. Rakugaki works on this one frame with all the usual tools.", "お正月は年賀状のあいさつから選べます。この1枚にいつものツールでらくがき。")}</div>`, { time: "--" });
+    },
+    postcardDesign() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "10%" : "20%"};right:${isPad() ? "56%" : "20%"};top:44px">${postcard(1, "hagaki")}</div>
+        <div class="abs gl pad" style="${isPad() ? "right:16px;top:60px;width:40%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="mini">${L("Size", "サイズ")}</div><div class="seg-in" style="background:rgba(255,255,255,.3);border-radius:999px"><b class="on">${L("Hagaki 100×148 mm", "はがき 100×148mm")}</b><b>4×6 in</b></div>
+          <div class="mini">${L("Frame", "フレーム")}</div><div style="display:flex;gap:6px">${["var(--pop)", "var(--pop2)", "#ffd23f", "#fff"].map((c, k) => `<span style="flex:1;height:20px;border-radius:7px;background:${c};${k === 0 ? "outline:2px solid var(--ink)" : "border:1px solid var(--chip-soft)"}"></span>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800"><span>${L("Address back", "宛名面")}</span><span style="width:30px;height:18px;border-radius:9px;background:var(--pop);position:relative"><span style="position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff"></span></span></div>
+          ${row2(btn("⎙ " + t("print")), btn(L("Send as e-card", "eカードで送る"), true))}</div>`;
+    },
+    postcardBack() {
+      return `<div class="scene" style="background:var(--solid)"></div>
+        <div class="abs h-disp" style="top:40px;left:0;right:0;text-align:center;font-size:17px">${L("Address side (hagaki)", "宛名面（はがき）")}</div>
+        <div class="abs" style="left:${isPad() ? "32%" : "18%"};right:${isPad() ? "32%" : "18%"};top:76px;aspect-ratio:100/148;background:#fffdf8;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.18);color:#c8283c">
+          <div style="position:absolute;left:8%;top:5%;display:flex;gap:3px">${Array.from({ length: 7 }, (_, k) => `<span style="width:11px;height:15px;border:1.2px solid #c8283c;${k === 3 ? "margin-left:4px" : ""}"></span>`).join("")}</div>
+          <div style="position:absolute;right:7%;top:4%;width:22%;aspect-ratio:3/4;border:1.2px dashed #c8283c;font:700 7px var(--body);display:grid;place-items:center">${L("stamp", "切手")}</div>
+          ${[30, 42, 54, 66].map(y => `<div style="position:absolute;left:52%;right:8%;top:${y}%;border-bottom:1px solid rgba(200,40,60,.4)"></div>`).join("")}
+          ${[74, 82].map(y => `<div style="position:absolute;left:8%;right:52%;top:${y}%;border-bottom:1px solid rgba(200,40,60,.4)"></div>`).join("")}</div>
+        <div class="abs gl pad mini" style="left:12px;right:12px;bottom:14px;color:var(--ink)">${L("Postal-code boxes, address lines and a stamp box, printed on the back. Addresses are typed on the phone and never leave it.", "郵便番号枠・宛名の線・切手枠を裏面に印刷。住所はスマホの中だけで入力し、外に送りません。")}</div>`;
+    },
+    postcardPick() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs h-disp" style="top:42px;left:0;right:0;text-align:center;font-size:17px">${L("Make a postcard too?", "ポストカードもつくる？")}</div>
+        <div class="abs" style="left:12px;right:12px;top:80px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${[0, 1, 2, 3, 4, 5].map((k, n) => `<div class="thumb ${n === 1 ? "on" : ""}" style="aspect-ratio:3/4">${shotArt(k)}</div>`).join("")}</div>
+        <div class="abs" style="left:${isPad() ? "60%" : "30%"};right:${isPad() ? "8%" : "30%"};top:${isPad() ? 40 : 52}%">${postcard(1, "4x6")}</div>
+        <div class="abs gl pad" style="left:12px;right:12px;bottom:14px;display:grid;gap:6px">${row2(btn(L("Just the sheet", "シートだけ")), btn(L("Add a postcard", "ポストカードも"), true))}</div>`;
+    },
+    postcardShare() {
+      return `<div class="scene">${decoFor(state.theme)}</div>
+        <div class="abs" style="left:${isPad() ? "12%" : "22%"};right:${isPad() ? "56%" : "22%"};top:48px">${postcard(1, "hagaki", L("Happy New Year", "あけましておめでとう"))}</div>
+        <div class="abs" style="${isPad() ? "right:16px;top:90px;width:38%" : "left:10px;right:10px;bottom:14px"};display:grid;gap:7px">
+          <div class="gl pad" style="display:grid;gap:6px;padding:8px 10px"><div class="mini" style="color:var(--ink)">${L("Send as e-card", "eカードで送る")}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font:800 9px var(--body)">${[["IG", "linear-gradient(45deg,#f9a03f,#e1306c,#833ab4)", L("Instagram Story", "ストーリー")], ["LINE", "#06c755", "LINE"], ["💬", "#34c759", L("Messages", "メッセージ")]].map(([g, c, l]) => `<div style="display:grid;gap:3px;justify-items:center"><span style="width:34px;height:34px;border-radius:10px;background:${c};color:#fff;display:grid;place-items:center;font:800 11px var(--body)">${g}</span><span>${l}</span></div>`).join("")}</div></div>
+          ${btn("⤓ " + t("save"), true)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${btn("⇪ " + L("More", "その他"))}${btn("⎙ " + t("print"))}</div></div>`;
+    }
+  };
+  function gapsRevealBg() { return screens.reveal({ tpl: "A" }); }
+
+  // ---------- boards ----------
+  const SECTIONS = [
+    { id: "onboarding", n: "3·9", en: "First launch, permissions and settings", ja: "はじめて・許可・設定", intro: "Plain-words pre-prompts before each system permission, and an app settings screen.",
+      boards: [["firstLaunch", "solo", "First launch", "Piri says hi; the camera is asked for in plain words before iOS asks."],
+        ["claimName", "solo", "Claim your @username", "Required on first launch: @username, display name, avatar. No email or password."],
+        ["claimTaken", "edge", "Username taken", "Suggestions to pick from."],
+        ["claimOffline", "edge", "First launch offline", "The first launch needs the internet once; Solo is offline after that."],
+        ["recoveryCode", "solo", "Recovery code", "Optional, for people not using iCloud Keychain; shown once."],
+        ["modeNoCamera", "edge", "Mode choice without the camera", "Album and My stickers still work; the shoot buttons are dimmed."],
+        ["localNetwork", "host", "Nearby friends permission", "Asked only when starting or joining Shoot Together."],
+        ["photosPrompt", "solo", "Save to Photos permission", "Add-only; asked at the first save."],
+        ["settings", "solo", "Settings", "Name, default beauty and theme, sounds, haptics, microphone, privacy, licences, delete all data."],
+        ["licences", "solo", "Licences and credits", "Every asset's licence, as §10 requires."]] },
+    { id: "mode", n: "7.1", en: "Choose a mode", ja: "モードをえらぶ", intro: "Three equal buttons on glass over the live camera. Solo never touches the network.",
+      boards: [["mode", "solo", "Mode choice", "Three equal buttons: Solo, Start a booth, Join a booth; a smaller Postcard button for the quick one-shot mode. Album and My stickers sit in the corner."]] },
+    { id: "lobby", n: "7.2", en: "Lobby", ja: "ロビー", intro: "Theme, beauty level (Natural by default) and name. In Shoot Together, friends pop into the scene as they tap I'm in, and voice starts then.",
+      boards: [["soloLobby", "solo", "Solo settings (from the ⚙︎ chip)", "Solo skips the lobby and goes straight to the shoot with your last theme and beauty; this sheet changes them. Invite friends turns the session into Shoot Together without starting over."],
+        ["themePicker", "host", "Theme picker", "Big previews of each pack's booth, swipe to compare; the host's choice in a group."],
+        ["beautyTune", "guest", "Beauty fine-tuning", "Optional detail under the level you picked: skin, eyes, face shape, brightness. Reset returns to the level's defaults."],
+        ["hostLobby", "host", "Host lobby and invites", "Big QR, the code, and invite buttons for LINE, Messages or anything else; a list of who's in and who's joining; nearby phones see the booth. Music on or off."],
+        ["guestJoin", "guest", "Join a booth", "Type the code, scan the QR, or pick a nearby booth."],
+        ["guestMic", "guest", "Microphone, asked at I'm in", "Plain words; declining still joins, listening only."],
+        ["guestLobby", "guest", "Guest lobby", "Each person sets their own beauty level, applied on their own phone. Mute is always reachable; the red dot means your microphone is live."]] },
+    { id: "joining", n: "7.2+", en: "Joining, hosting and leaving", ja: "参加・ホスト・退出", intro: "The missing steps around the lobby: naming yourself, errors, the QR scanner, managing guests, going from Solo to a booth, and leaving.",
+      boards: [["sharePlay", "host", "Start from a FaceTime call", "SharePlay invites everyone on the call."],
+        ["guestName", "guest", "Your name and I'm in", "The guest sees the host's theme, writes a name (duplicates get a letter) and taps I'm in."],
+        ["joinError", "edge", "Can't join", "Booth full (6), wrong or expired code, already shooting, ended."],
+        ["qrScan", "guest", "Scan a QR", "With a way back to typing the code."],
+        ["hostManage", "host", "Mute or remove a guest", "The host's controls for one person."],
+        ["hostAlone", "host", "Host with nobody yet", "Start is disabled until a friend is in; Solo is one tap away."],
+        ["soloToGroup", "solo", "Solo becomes a booth", "Shots already taken stay solo; the rest are taken together."],
+        ["leave", "edge", "Leave or end", "Anyone can leave at any time; the host can end the booth for everyone."],
+        ["offlineInvite", "edge", "Invite with no network", "Solo keeps working offline."]] },
+    { id: "circles", n: "new", en: "@usernames and circles", ja: "@ユーザー名とサークル", intro: "Every person has a unique @username. Circles are private, invite-only friend groups: ring one to a live booth, start Take turns with it, and share sheets in its encrypted feed.",
+      boards: [["profileCard", "host", "Tap a person", "Display name and @username, with Invite to my circle."],
+        ["circles", "solo", "Your circles", "Also your friends list. Join by invite link or code; no search."],
+        ["circleRing", "host", "Ring a circle to a live booth", "Members get a notification and join with one tap."],
+        ["ringNotice", "guest", "The notification", "On the Lock Screen; tap to join with live voice."],
+        ["circleTurns", "host", "Take turns with a circle", "Encrypted to the members, 7 days."],
+        ["circleFeed", "guest", "Circle feed", "End-to-end encrypted sheets, 30 days, reactions and comments."],
+        ["postApproval", "host", "Posting a group sheet", "Everyone in it approves first; Solo sheets post straight away."]] },
+    { id: "turns", n: "new", en: "Take turns (not real time)", ja: "順番に（リアルタイムでない）", intro: "Start a booth now offers Live together, a pass-around booth or a relay. Take turns stays open 7 days, pieces wait end-to-end encrypted on the server, and everything is deleted when it's done.",
+      boards: [["startStyle", "host", "Start a booth: choose a style", "Live together, pass-around or relay."],
+        ["asyncInvite", "host", "Pass-around: who's in", "Progress, deadline, invite and nudge; compose with whoever has shot, or end it."],
+        ["asyncGuest", "guest", "Pass-around: your turn to shoot", "Friends who already shot appear faded so you can pose with them."],
+        ["asyncDecorate", "guest", "Decorate whenever", "No timer; a list of who added what and when; Continue later or I'm done."],
+        ["relayTurn", "guest", "Relay: your turn", "Shoot yourself into the shots, add decorations, pass it on."],
+        ["asyncReady", "host", "Everyone's in", "A notification, then each person makes their own sheet."]] },
+    { id: "shoot", n: "7.3", en: "Shoot", ja: "撮影", intro: "Six to eight shots, each with a pose prompt in words and as an illustration, a spoken and visual 3-2-1 on the shared clock, a flash, and a two-second look. Native camera features and AI face effects are live in the preview.",
+      boards: [["shootPrompt", "solo", "Pose prompt and countdown (Solo)", "Piri, the booth's mascot, acts out the pose; a dashed outline shows where to stand. Camera and effects stay behind the ⚙︎ button."],
+        ["shootPrompt", "host", "Pose prompt and countdown (group)", "One composited group picture, back row smaller, everyone on one floor line. Guidance names a person."],
+        ["shootTogetherPose", "guest", "Cross-phone pose", "Two neighbours each make half a heart; the composite joins them."],
+        ["lockCapture", "solo", "From the Lock Screen", "Six quick shots with the booth's poses; decorate after unlocking."],
+        ["shootSettings", "host", "Shoot settings", "Countdown 3/5/10 s, 6–8 shots (each person picks six for their sheet), auto or tap shutter, rakugaki time 90/120/180 s (or none in Solo)."],
+        ["cameraBar", "solo", "Camera features (behind ⚙︎)", "Back lenses 0.5×, 1×, 2×, 5× (front camera by default); Portrait depth with adjustable aperture and Portrait Lighting; flash; Live Photo; Photographic Styles; Spatial. Each falls back on phones without it."],
+        ["faceFx", "host", "AI face effects and auto-enhance", "Live, face-tracked effects on each person's own phone; smart auto-enhance evens light and skin tone between phones."],
+        ["cameraControl", "solo", "Camera Control and buttons", "Press to shoot, slide for zoom, exposure or style; volume buttons shoot; Action button and Control Center open the booth."],
+        ["dualCapture", "solo", "Front + back together", "Dual capture on newer iPhones and iPads."],
+        ["flash", "edge", "Flash", "White flash at zero on every phone. Reduce Motion replaces it with a soft fade."],
+        ["review", "host", "Two-second look", "The shots so far run along the bottom; tap any one to redo it. In a group the host decides."]] },
+    { id: "shootmore", n: "7.3+", en: "Shoot: more states", ja: "撮影：そのほかの状態", intro: "Placing yourself, group poses, 3D props, late photos, redo requests, two-person sessions and a messy frame.",
+      boards: [["dragScene", "host", "Move yourself in the scene", "Swap places or step forward; the host can move anyone."],
+        ["poseGallery", "host", "Group poses", "Wave down the row, lean to the centre, back to back, half a heart each."],
+        ["props3D", "solo", "Face-tracked 3D props", "Crowns, glasses, hats and more, next to the AI face effects."],
+        ["stillWait", "edge", "Waiting for a late photo", "The shot waits briefly, then patches the late friend in."],
+        ["redoRequest", "host", "A guest asks for a redo", "Only the host decides."],
+        ["twoPeople", "host", "Exactly two people", "Two-person shots fill the frame; all six still taken."],
+        ["noCleanCutout", "edge", "No clean cut-out", "Another person, a pet or a busy background: hide or keep."]] },
+    { id: "rakugaki", n: "7.4", en: "Rakugaki", ja: "らくがき", intro: "90, 120 or 180 seconds as chosen (or none in Solo), plus 30 once. All the shots are one canvas set; in Shoot Together everyone decorates at once, with a marker for who is drawing where. The step-by-step flows for each tool follow in 7.4a–7.4f.",
+      boards: [["rakugaki", "solo", "Rakugaki (Solo)", "Bigger canvas; a slim bar with Pens, Stickers, Text, AI and More, plus your favourites."],
+        ["toolsExpanded", "solo", "All tools", "More opens every tool; favourites fill the bar by themselves and can be pinned."],
+        ["rakugaki", "host", "Rakugaki (group)", "Friends' cursors and which shot each friend is on, live."],
+        ["rakugakiStickers", "guest", "Emoji, Genmoji and 3D stickers", "Genmoji where the phone has it, otherwise emoji and your own stickers. 3D stickers rotate, scale and snap to a face."],
+        ["aiStyles", "solo", "AI art styles", "Anime, sketch, watercolour, oil paint, 3D cartoon and Image Playground styles, per shot, on the phone."],
+        ["aiBackground", "host", "AI background", "Describe it, pick one of three; cut-outs stay in front."],
+        ["lockWarn", "edge", "Pens down warning", "The canvas locks three seconds after the warning; the host can add 30 seconds once."]] },
+    { id: "rakumore", n: "7.4+", en: "Rakugaki: more states", ja: "らくがき：そのほかの状態", intro: "Time's up, handwriting, AI while it works or isn't available, and the Genmoji fallback.",
+      boards: [["timeUp", "edge", "Time's up", "A stroke in progress finishes where the finger was; the canvas locks; on to the sheet."],
+        ["handwrite", "solo", "Handwritten text", "Write with a finger or Apple Pencil, pick a lettering style, place it."],
+        ["aiWorking", "solo", "AI style working, and unsupported phones", "Progress on the shot; on-device styles replace Playground ones without Apple Intelligence."],
+        ["genmojiFallback", "edge", "Genmoji tab without Genmoji", "Emoji and your own stickers instead; never a dead control."]] },
+    { id: "draw", n: "7.4a", en: "Decorate: free draw", ja: "デコ：手描き", intro: "From the ✏︎ tool: pick a pen, draw on the shot, undo your own strokes. Apple Pencil adds pressure and tilt on iPad.",
+      boards: [["draw1", "solo", "1. Pick a pen", "Neon, glitter, outline, highlighter, eraser; width and colour."],
+        ["draw2", "host", "2. Draw", "Strokes stream to friends while you draw; undo is per person."],
+        ["draw3", "solo", "3. Apple Pencil (iPad)", "Pressure sets width, tilt shades, double-tap switches to the eraser.", { device: "ipad" }]] },
+    { id: "text", n: "7.4b", en: "Decorate: text", ja: "デコ：文字", intro: "Typed or handwritten text in purikura lettering, English or Japanese.",
+      boards: [["text1", "solo", "Type and style text", "The text lands on the shot ready to move."]] },
+    { id: "stickers", n: "7.4c", en: "Decorate: emoji, Genmoji and stickers", ja: "デコ：絵文字・ジェン文字・スタンプ", intro: "One sticker panel with tabs: theme packs, emoji, Genmoji, Mine (your own stickers), 3D and Scan. New items land in the middle of the shot you're on.",
+      boards: [["packs1", "solo", "Theme sticker packs", "Hearts, sparkles, speech bubbles, frames, date stamp; some animate."],
+        ["emoji1", "solo", "1. Emoji", "Any emoji from the system keyboard becomes a sticker."],
+        ["emoji2", "guest", "2. Genmoji", "Describe it, pick one. Never a dead control on phones without Genmoji."],
+        ["emoji3", "solo", "3. Place it", "Drag, pinch, twist; Front, Back, Copy, Delete."],
+        ["mine1", "solo", "Your own stickers", "Stickers from Photos and Messages, and earlier scans."]] },
+    { id: "scan", n: "7.4d", en: "Decorate: scan a real object", ja: "デコ：ものをスキャン", intro: "Turn anything in front of you into a sticker in a few seconds, during the timer.",
+      boards: [["scan1", "solo", "1. Point and tap", "The back camera finds the object; tap to lift it out."],
+        ["scan2", "solo", "2. Finish and add", "Outline, shadow, shiny, puffy or comic; saved to Mine."],
+        ["scan3", "host", "3. On the shot", "The cut-out is a normal sticker now; only the sticker is shared."]] },
+    { id: "threeD", n: "7.4e", en: "Decorate: 3D stickers", ja: "デコ：3Dステッカー", intro: "Place a 3D sticker, turn it on three axes, snap it to a face. Making a 3D sticker from a real object takes minutes, so it happens in My stickers, outside the timer.",
+      boards: [["threeD1", "solo", "1. Choose a 3D sticker", "From the theme pack or your own 3D scans."],
+        ["threeD2", "solo", "2. Turn, size and snap", "Three rotation rings, snap to a face, match the photo's light."],
+        ["make3d1", "solo", "Make a 3D sticker: scan", "Walk around the object until the ring fills (LiDAR iPhones)."],
+        ["make3d2", "solo", "Make a 3D sticker: build", "Built on the phone; nothing is uploaded."]] },
+    { id: "arrange", n: "7.4f", en: "Decorate: together and extras", ja: "デコ：みんなで・その他", intro: "Two people on one sticker, name tags, and per-shot background swap.",
+      boards: [["arrange1", "host", "Two people, one sticker", "Whoever holds it has it; no one waits."],
+        ["tags1", "host", "Name tags", "One tag per person from their join name."],
+        ["bg1", "solo", "Background swap", "Per shot; cut-outs stay put."],
+        ["worldBackdrops", "solo", "World backdrops", "Draw a World illustrated scenes as extra backgrounds."]] },
+    { id: "sheets", n: "7.5", en: "Sheets", ja: "シート", intro: "Each person picks one of three portrait 2:3 templates and the hero shot. One hero, two medium, three small, plus a title band with the date and names.",
+      boards: [["sheetCustom", "solo", "Customise the sheet", "Frame colour, title text and font; drag shots between slots."],
+        ["sheets", "solo", "Choose a sheet: Spotlight", "Choosing nothing gives Spotlight with the most-decorated shot as hero.", { tpl: "A" }],
+        ["sheets", "host", "Choose a sheet: Side by side", "You can see what friends are choosing.", { tpl: "B" }],
+        ["sheets", "guest", "Choose a sheet: Centre stage", "The hero framed in the middle, two medium above, three small below.", { tpl: "C" }]] },
+    { id: "reveal", n: "7.6", en: "Reveal", ja: "おひろめ", intro: "A short printing moment on every phone together, then the sheet slides out.",
+      boards: [["printing", "host", "Printing", "Plays on all phones at the same moment."],
+        ["revealBig", "host", "The big reveal", "Confetti and a print sound; the sheet pops out full screen before the buttons appear. Reduce Motion uses a soft fade."],
+        ["reveal", "solo", "Reveal", "Quick share to Instagram Story, LINE or Messages; Save the sheet and six shots; More opens the system share sheet (WhatsApp, Facebook, X and every other app); print on 4×6; play the animated version.", { tpl: "A" }],
+        ["animatedLive", "solo", "Animated sheet and spatial", "Live Photo moments, moving stickers, depth wiggle; spatial photos for Vision Pro."],
+        ["shareNote", "host", "First group share", "A one-line note the first time you share a group sheet; it never blocks and never shows again. Solo sheets show nothing."],
+        ["stickerPrint", "solo", "Print on sticker paper", "4×6 sticker sheets with a cut line around each shot, or photo paper."],
+        ["shareSizes", "solo", "Share sizes", "2:3 sheet for saving, printing, LINE and Messages; 4:5 for Instagram's feed; 9:16 for Stories. The sheet is never cropped."]] },
+    { id: "sheetmore", n: "7.5–7.6+", en: "Sheets and reveal: more states", ja: "シート・おひろめ：そのほか", intro: "Picking six of eight, long names, the automatic choice, saving, and the end of a session.",
+      boards: [["pickSix", "solo", "Pick six of eight", "All decorated shots still save to Photos."],
+        ["longNames", "host", "Six long names", "The title band shrinks, then wraps; it never cuts a name."],
+        ["autoChoose", "host", "If you don't choose", "A short countdown, then Spotlight with your most-decorated shot."],
+        ["savedToast", "solo", "Saved", "What was saved and where."],
+        ["photosDenied", "edge", "Photos not allowed", "Share instead or open Settings."],
+        ["sessionEnd", "host", "That's a wrap", "What stays on your phone and what was deleted; voice stops."]] },
+    { id: "postcard", n: "new", en: "Postcard", ja: "ポストカード", intro: "One framed shot, Solo or with friends: a quick Postcard mode from the first screen, or Add a postcard at the sheet step. Hagaki (100×148 mm) or 4×6, a greeting, the theme's frame, an optional address back, and e-card sharing.",
+      boards: [["postcardStart", "solo", "Quick Postcard mode", "Solo, start a booth or join one; one pose, one shot."],
+        ["postcardDecorate", "solo", "Decorate and greet", "Rakugaki on the one frame; greetings including nengajo."],
+        ["postcardDesign", "solo", "Size, frame and back", "Hagaki or 4×6; theme frame colour; address back on or off."],
+        ["postcardBack", "solo", "Address side", "Postal-code boxes, address lines, stamp box; the address never leaves the phone."],
+        ["postcardPick", "host", "Add a postcard to a session", "At the sheet step, pick the shot for the postcard."],
+        ["postcardShare", "solo", "Send as an e-card", "Quick share to Instagram Story, LINE, Messages; save; print."]] },
+    { id: "album", n: "7.7", en: "Album", ja: "アルバム", intro: "Past sessions live on each phone: reopen, re-share, reprint, delete. Decorations are not editable afterwards.",
+      boards: [["album", "solo", "Album", "By date, friend or theme; favourites (★); search; slideshow."],
+        ["albumDetail", "solo", "A past session", "Sheet, shots, animated version, share sizes, print, delete."],
+        ["deleteConfirm", "edge", "Delete confirmation", "Copies in Photos or already shared stay."],
+        ["albumEmpty", "solo", "Empty album", "Piri points you to your first purikura."],
+        ["myStickers", "solo", "My stickers", "2D and 3D scans, Make a 3D sticker, delete; non-LiDAR phones."],
+        ["scanFail", "edge", "3D scan problem", "Too dark, object moved or no space; progress is kept."]] },
+    { id: "voice", n: "5", en: "Voice states", ja: "音声の状態", intro: "Muted by the host, calls, AirPods, and mixed same-room groups.",
+      boards: [["hostMuted", "guest", "Muted by the host", "And a muted badge on friends who are muted."],
+        ["callPause", "edge", "Phone call, and AirPods", "Voice pauses for the call and comes back; the audio route shows and can switch."],
+        ["sameRoomMixed", "host", "Two in one room, one elsewhere", "Voice off between same-room friends, on for the one elsewhere, with an override for headphones."]] },
+    { id: "access", n: "8", en: "Accessibility", ja: "アクセシビリティ", intro: "Largest text, VoiceOver, Reduce Motion, Split View and Stage Manager. Increase Contrast is on the Glass switch above; the Device switch shows rotation.",
+      boards: [["a11yText", "edge", "Largest text", "Controls become lists; nothing is cut off."],
+        ["a11yVoiceOver", "edge", "VoiceOver", "Every control is labelled; the countdown and pose are spoken."],
+        ["reduceMotion", "edge", "Reduce Motion", "Soft fade instead of the flash; no wiggle, confetti or bobbing."],
+        ["splitView", "edge", "iPad Split View", "At half width the iPad uses the tall layout.", { device: "ipad" }],
+        ["stageManager", "edge", "Stage Manager window", "A resizable window keeps the wide layout.", { device: "ipad" }]] },
+    { id: "edges", n: "8", en: "Edge states", ja: "例外の状態", intro: "Calm states instead of freezing everyone.",
+      boards: [["weak", "edge", "Slow connection", "Hana's preview degrades; her still patches in when it arrives."],
+        ["hostGone", "edge", "Host dropped", "Hold for 20 seconds, then end; every phone keeps its finished shots."],
+        ["micDenied", "edge", "Listening only and same room", "Microphone off or denied; voice between phones in the same room is off by default."],
+        ["guestLeft", "edge", "A guest leaves", "Later shots re-layout without them."],
+        ["rejoin", "edge", "Rejoin mid-rakugaki", "Work is intact after a drop."],
+        ["camDenied", "edge", "Camera denied", "Plain explanation and a way to Settings."],
+        ["lowStorage", "edge", "Low storage", "Saving the sheet fails with a clear next step."],
+        ["reconnecting", "edge", "Your own connection drops", "Your work is kept and syncs when you're back."],
+        ["hostHot", "edge", "Host phone hot or low battery", "The preview slows down; photos stay full quality."]] }
+  ];
+
+  const ROLE = { solo: "Solo", host: "Host", guest: "Guest", edge: "Edge" };
+  const ROLE_JA = { solo: "ひとり", host: "ホスト", guest: "ゲスト", edge: "例外" };
+
+  function render() {
+    const main = document.getElementById("main");
+    document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
+    main.innerHTML = SECTIONS.map(sec => `
+      <section class="step" id="${sec.id}">
+        <h2>${state.lang === "ja" ? sec.ja : sec.en}<small>§${sec.n} · ${state.lang === "ja" ? sec.en : sec.ja}</small></h2>
+        <p class="intro">${sec.intro}</p>
+        <div class="boards">${sec.boards.map(([fn, role, title, note, ctx], k) => {
+          const id = `${sec.id}-${fn}-${role}-${k}`;
+          const device = ctx?.device || state.device;
+          const saved = state.device; state.device = device;
+          const inner = (screens[fn] || flows[fn] || gaps[fn] || idn[fn] || pc[fn])({ role, ...(ctx || {}) });
+          state.device = saved;
+          return `<figure class="board ${device}" id="b-${id}">
+            <div class="dev ${device}">${device === "phone" ? '<div class="island"></div>' : ""}
+              <div class="screen th-${state.theme} ${glassCls()}" role="img" aria-label="${title}">${sb()}${inner}</div></div>
+            <figcaption><div class="tags"><span class="tag ${role}">${state.lang === "ja" ? ROLE_JA[role] : ROLE[role]}</span><span class="tag">${{ phone: "iPhone", phoneL: "iPhone landscape", ipad: "iPad", padP: "iPad portrait" }[device]}</span></div>
+              <div class="cap-title">${title}</div><div class="cap-note">${note}</div>
+              <button type="button" class="cbtn" data-board="b-${id}" hidden>Comment on this board</button></figcaption></figure>`;
+        }).join("")}</div></section>`).join("");
+    document.getElementById("jump").innerHTML = SECTIONS.map(s => `<a href="#${s.id}">${state.lang === "ja" ? s.ja : s.en}</a>`).join("");
+    document.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(state[seg.dataset.key] === b.dataset.v))));
+    wireComments();
+  }
+
+  let commentsApi;
+  async function wireComments() {
+    const buttons = document.querySelectorAll(".cbtn");
+    if (commentsApi === undefined) {
+      try { commentsApi = window.claude?.use ? await window.claude.use("comments") : null; } catch (e) { commentsApi = null; }
+    }
+    if (!commentsApi) return;
+    buttons.forEach(b => {
+      b.hidden = false;
+      b.onclick = () => {
+        const el = document.getElementById(b.dataset.board);
+        commentsApi.openComposer({ element: el }).catch(() => {});
+      };
+    });
+  }
+
+  document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state[seg.dataset.key] = b.dataset.v;
+    try { localStorage.setItem("pirikura-boards", JSON.stringify(state)); } catch (err) {}
+    render();
+  }));
+  render();
+})();
+</script>

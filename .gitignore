@@ -1,0 +1,11 @@
+.venv/
+.pirikura-data/
+__pycache__/
+.pytest_cache/
+node_modules/
+.swiftpm/
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate

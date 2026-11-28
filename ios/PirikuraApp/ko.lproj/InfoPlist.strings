@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "포토 부스에서 사진을 찍을 때 카메라를 사용해요.";
+"NSMicrophoneUsageDescription" = "녹음을 추가할 때 마이크를 사용해요.";
+"NSSpeechRecognitionUsageDescription" = "이 기기에서 말로 요청한 편집을 텍스트로 바꿔요.";
+"NSPhotoLibraryAddUsageDescription" = "선택한 사진이나 동영상을 사진 앱에 저장해요.";

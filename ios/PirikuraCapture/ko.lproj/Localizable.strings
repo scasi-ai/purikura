@@ -1,0 +1,15 @@
+/* Pirikura Lock Screen capture */
+"lk.count %lld %lld" = "%1$lld/%2$lld";
+"lk.flip" = "카메라 전환";
+"lk.open" = "Pirikura 열기";
+"lk.shoot" = "6장 찍기";
+"lk.countdown %lld" = "%lld";
+"lk.poseOf %lld %lld" = "포즈 %1$lld / %2$lld";
+"lk.pose.peace" = "브이";
+"lk.pose.heart" = "손하트";
+"lk.pose.surprised" = "깜짝!";
+"lk.pose.cheek" = "볼에 손";
+"lk.pose.wink" = "윙크";
+"lk.pose.free" = "자유 포즈";
+"lk.copyPino" = "피노를 따라 해요!";
+"lk.done" = "촬영 완료! 잠금을 풀고 Pirikura에서 시트를 만들어요.";

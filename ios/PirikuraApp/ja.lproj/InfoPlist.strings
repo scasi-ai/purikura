@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "フォトブースで撮影するためにカメラを使います。";
+"NSMicrophoneUsageDescription" = "録音を追加する操作を選んだときにマイクを使います。";
+"NSSpeechRecognitionUsageDescription" = "編集のお願いをこの端末で文字起こしします。";
+"NSPhotoLibraryAddUsageDescription" = "選択した写真や動画を「写真」に保存します。";

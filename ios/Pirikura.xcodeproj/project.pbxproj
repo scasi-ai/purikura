@@ -1,0 +1,847 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3010A0010000000000000012 /* PirikuraCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3010A0010000000000000011 /* PirikuraCore */; };
+		91D2EF2940E3C10AC4D8DF42 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 16B716CA0D30D28C19A1916E /* WebRTC */; };
+		B58ABC3569017C819CAD80DD /* PirikuraWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 939D8FE572BFAF990DA27C29 /* PirikuraWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B9DF4FCEE3DFAA4DFCA00274 /* PirikuraCapture.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 0E7E6D7EAD750CD5157220EC /* PirikuraCapture.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DA908322A795F942ABD99841 /* PirikuraStickers.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE48F0C81C23901FF7D360FB /* PirikuraStickers.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3010A0010000000000000027 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3010A0010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3010A0010000000000000005;
+			remoteInfo = Pirikura;
+		};
+		3BDBB0960AD21A8488FD6EFF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3010A0010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BF32AF00C5B96072AAF8910E;
+			remoteInfo = PirikuraCapture;
+		};
+		986A703E24841A8121F02BDF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3010A0010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A9C17D40E08AE8C27AEA125;
+			remoteInfo = PirikuraWidgets;
+		};
+		B1F926ACC0637DB08547C728 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3010A0010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C7767709C2579D2CC9716E9D;
+			remoteInfo = PirikuraStickers;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		500935D6C65E764533D5D0B2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B58ABC3569017C819CAD80DD /* PirikuraWidgets.appex in Embed Foundation Extensions */,
+				DA908322A795F942ABD99841 /* PirikuraStickers.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		86D85A72CD63B3B8EEC01F77 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				B9DF4FCEE3DFAA4DFCA00274 /* PirikuraCapture.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0E7E6D7EAD750CD5157220EC /* PirikuraCapture.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = PirikuraCapture.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3010A0010000000000000006 /* Pirikura.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pirikura.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3010A0010000000000000022 /* PirikuraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PirikuraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		939D8FE572BFAF990DA27C29 /* PirikuraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PirikuraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AE48F0C81C23901FF7D360FB /* PirikuraStickers.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PirikuraStickers.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		167FEF789D75CAB90AB61AB4 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		28A29F97FA5F3113639E6ACE /* PirikuraWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = PirikuraWidgets;
+			sourceTree = "<group>";
+		};
+		3010A0010000000000000003 /* PirikuraApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = PirikuraApp;
+			sourceTree = "<group>";
+		};
+		3010A0010000000000000021 /* PirikuraUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = PirikuraUITests;
+			sourceTree = "<group>";
+		};
+		4B4680E4D4F0385AFDFE4CB5 /* PirikuraCapture */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = PirikuraCapture;
+			sourceTree = "<group>";
+		};
+		940A9573DB146F3EC84DA69D /* PirikuraStickers */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = PirikuraStickers;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3010A0010000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3010A0010000000000000012 /* PirikuraCore in Frameworks */,
+				91D2EF2940E3C10AC4D8DF42 /* WebRTC in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3010A0010000000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9734EA4BE979B49EBC90C609 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B67CDD8C2D3B88A73BC409DF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CB85386CC2FF4021E07BDE3E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3010A0010000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				3010A0010000000000000003 /* PirikuraApp */,
+				3010A0010000000000000021 /* PirikuraUITests */,
+				3010A0010000000000000004 /* Products */,
+				167FEF789D75CAB90AB61AB4 /* Shared */,
+				AA8E41BCB2F7007D97B76308 /* Frameworks */,
+				28A29F97FA5F3113639E6ACE /* PirikuraWidgets */,
+				4B4680E4D4F0385AFDFE4CB5 /* PirikuraCapture */,
+				940A9573DB146F3EC84DA69D /* PirikuraStickers */,
+			);
+			sourceTree = "<group>";
+		};
+		3010A0010000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3010A0010000000000000006 /* Pirikura.app */,
+				3010A0010000000000000022 /* PirikuraUITests.xctest */,
+				939D8FE572BFAF990DA27C29 /* PirikuraWidgets.appex */,
+				0E7E6D7EAD750CD5157220EC /* PirikuraCapture.appex */,
+				AE48F0C81C23901FF7D360FB /* PirikuraStickers.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9A62EC4DBC2602781AB65B32 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		AA8E41BCB2F7007D97B76308 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				9A62EC4DBC2602781AB65B32 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3010A0010000000000000005 /* Pirikura */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3010A001000000000000000B /* Build configuration list for PBXNativeTarget "Pirikura" */;
+			buildPhases = (
+				3010A0010000000000000007 /* Sources */,
+				3010A0010000000000000008 /* Frameworks */,
+				3010A0010000000000000009 /* Resources */,
+				500935D6C65E764533D5D0B2 /* Embed Foundation Extensions */,
+				86D85A72CD63B3B8EEC01F77 /* Embed ExtensionKit Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				473B10BDFA6E8446C2ED2C75 /* PBXTargetDependency */,
+				A431F852658DF315E814AC3D /* PBXTargetDependency */,
+				60C0D98EB63F9A7E704EA172 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3010A0010000000000000003 /* PirikuraApp */,
+				167FEF789D75CAB90AB61AB4 /* Shared */,
+			);
+			name = Pirikura;
+			packageProductDependencies = (
+				3010A0010000000000000011 /* PirikuraCore */,
+				16B716CA0D30D28C19A1916E /* WebRTC */,
+			);
+			productName = Pirikura;
+			productReference = 3010A0010000000000000006 /* Pirikura.app */;
+			productType = "com.apple.product-type.application";
+		};
+		3010A0010000000000000020 /* PirikuraUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3010A0010000000000000028 /* Build configuration list for PBXNativeTarget "PirikuraUITests" */;
+			buildPhases = (
+				3010A0010000000000000023 /* Sources */,
+				3010A0010000000000000024 /* Frameworks */,
+				3010A0010000000000000025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3010A0010000000000000026 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3010A0010000000000000021 /* PirikuraUITests */,
+			);
+			name = PirikuraUITests;
+			productName = PirikuraUITests;
+			productReference = 3010A0010000000000000022 /* PirikuraUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		7A9C17D40E08AE8C27AEA125 /* PirikuraWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E81474CD755E9FE6678B536 /* Build configuration list for PBXNativeTarget "PirikuraWidgets" */;
+			buildPhases = (
+				BC0A6F5D772CA55F298ABD81 /* Sources */,
+				9734EA4BE979B49EBC90C609 /* Frameworks */,
+				90A8993CF2B71EC05E167B78 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				28A29F97FA5F3113639E6ACE /* PirikuraWidgets */,
+				167FEF789D75CAB90AB61AB4 /* Shared */,
+			);
+			name = PirikuraWidgets;
+			productName = PirikuraWidgets;
+			productReference = 939D8FE572BFAF990DA27C29 /* PirikuraWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BF32AF00C5B96072AAF8910E /* PirikuraCapture */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FC862BCEBEBBBE312187567A /* Build configuration list for PBXNativeTarget "PirikuraCapture" */;
+			buildPhases = (
+				F7F13CB7A24C78C8F568E179 /* Sources */,
+				CB85386CC2FF4021E07BDE3E /* Frameworks */,
+				ABD06F986D8F2EBB00B249ED /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4B4680E4D4F0385AFDFE4CB5 /* PirikuraCapture */,
+				167FEF789D75CAB90AB61AB4 /* Shared */,
+			);
+			name = PirikuraCapture;
+			productName = PirikuraCapture;
+			productReference = 0E7E6D7EAD750CD5157220EC /* PirikuraCapture.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		C7767709C2579D2CC9716E9D /* PirikuraStickers */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6E196E73429F2EE6D5C68BD0 /* Build configuration list for PBXNativeTarget "PirikuraStickers" */;
+			buildPhases = (
+				A5F65535209436092E327EE3 /* Sources */,
+				B67CDD8C2D3B88A73BC409DF /* Frameworks */,
+				D4FE22C4810DBD9BCD8489A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				940A9573DB146F3EC84DA69D /* PirikuraStickers */,
+			);
+			name = PirikuraStickers;
+			productName = PirikuraStickers;
+			productReference = AE48F0C81C23901FF7D360FB /* PirikuraStickers.appex */;
+			productType = "com.apple.product-type.app-extension.messages";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3010A0010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = 3010A001000000000000000A /* Build configuration list for PBXProject "Pirikura" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ja,
+				ko,
+				Base,
+			);
+			mainGroup = 3010A0010000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3010A0010000000000000010 /* XCLocalSwiftPackageReference "PirikuraCore" */,
+				C213BF9D95535B1D267AE011 /* XCRemoteSwiftPackageReference "WebRTC" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3010A0010000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3010A0010000000000000005 /* Pirikura */,
+				3010A0010000000000000020 /* PirikuraUITests */,
+				7A9C17D40E08AE8C27AEA125 /* PirikuraWidgets */,
+				BF32AF00C5B96072AAF8910E /* PirikuraCapture */,
+				C7767709C2579D2CC9716E9D /* PirikuraStickers */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3010A0010000000000000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3010A0010000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90A8993CF2B71EC05E167B78 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ABD06F986D8F2EBB00B249ED /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4FE22C4810DBD9BCD8489A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3010A0010000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3010A0010000000000000023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5F65535209436092E327EE3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0A6F5D772CA55F298ABD81 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7F13CB7A24C78C8F568E179 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3010A0010000000000000026 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3010A0010000000000000005 /* Pirikura */;
+			targetProxy = 3010A0010000000000000027 /* PBXContainerItemProxy */;
+		};
+		473B10BDFA6E8446C2ED2C75 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PirikuraWidgets;
+			target = 7A9C17D40E08AE8C27AEA125 /* PirikuraWidgets */;
+			targetProxy = 986A703E24841A8121F02BDF /* PBXContainerItemProxy */;
+		};
+		60C0D98EB63F9A7E704EA172 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PirikuraStickers;
+			target = C7767709C2579D2CC9716E9D /* PirikuraStickers */;
+			targetProxy = B1F926ACC0637DB08547C728 /* PBXContainerItemProxy */;
+		};
+		A431F852658DF315E814AC3D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PirikuraCapture;
+			target = BF32AF00C5B96072AAF8910E /* PirikuraCapture */;
+			targetProxy = 3BDBB0960AD21A8488FD6EFF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0BCAE72DA16A47B0670DB27F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/PirikuraStickers.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraStickers-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Stickers";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0D12E6DFC6F08D9FCEECFA6A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraWidgets-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3010A001000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PIRIKURA_BUNDLE_ID = com.mediaglyphics.pirikura;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		3010A001000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PIRIKURA_BUNDLE_ID = com.mediaglyphics.pirikura;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		3010A001000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Pirikura.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pirikura;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Use the camera to take photos in the booth.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Talk with friends during Shoot Together. Voice is live only and never recorded.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find friends' booths nearby and connect to them directly over Wi-Fi.";
+				INFOPLIST_FILE = "ExtensionInfo/Pirikura-Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save the photo or video you selected to Photos.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken editing request into text on this device.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3010A001000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Pirikura.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				EXCLUDED_SOURCE_FILE_NAMES = "Fixture-*.jpg";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pirikura;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Use the camera to take photos in the booth.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Talk with friends during Shoot Together. Voice is live only and never recorded.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Find friends' booths nearby and connect to them directly over Wi-Fi.";
+				INFOPLIST_FILE = "ExtensionInfo/Pirikura-Info.plist";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save the photo or video you selected to Photos.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn your spoken editing request into text on this device.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3010A0010000000000000029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Pirikura;
+			};
+			name = Debug;
+		};
+		3010A001000000000000002A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Pirikura;
+			};
+			name = Release;
+		};
+		416510C16D4E1FA2557130C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraCapture-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Capture";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		59B664B1DCB88CC4D804FD14 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraCapture-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Capture";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA291E1BF27333EA067680E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraWidgets-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DB4140DC96D4BC1C77339E2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "iMessage App Icon";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/PirikuraStickers.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "$(PIRIKURA_DEVELOPMENT_TEAM)";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ExtensionInfo/PirikuraStickers-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PIRIKURA_BUNDLE_ID).Stickers";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3010A001000000000000000A /* Build configuration list for PBXProject "Pirikura" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3010A001000000000000000C /* Debug */,
+				3010A001000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3010A001000000000000000B /* Build configuration list for PBXNativeTarget "Pirikura" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3010A001000000000000000E /* Debug */,
+				3010A001000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3010A0010000000000000028 /* Build configuration list for PBXNativeTarget "PirikuraUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3010A0010000000000000029 /* Debug */,
+				3010A001000000000000002A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5E81474CD755E9FE6678B536 /* Build configuration list for PBXNativeTarget "PirikuraWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0D12E6DFC6F08D9FCEECFA6A /* Release */,
+				AA291E1BF27333EA067680E4 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6E196E73429F2EE6D5C68BD0 /* Build configuration list for PBXNativeTarget "PirikuraStickers" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0BCAE72DA16A47B0670DB27F /* Release */,
+				DB4140DC96D4BC1C77339E2B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FC862BCEBEBBBE312187567A /* Build configuration list for PBXNativeTarget "PirikuraCapture" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				416510C16D4E1FA2557130C7 /* Release */,
+				59B664B1DCB88CC4D804FD14 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		3010A0010000000000000010 /* XCLocalSwiftPackageReference "PirikuraCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PirikuraCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C213BF9D95535B1D267AE011 /* XCRemoteSwiftPackageReference "WebRTC" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stasel/WebRTC";
+			requirement = {
+				kind = exactVersion;
+				version = 125.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		16B716CA0D30D28C19A1916E /* WebRTC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C213BF9D95535B1D267AE011 /* XCRemoteSwiftPackageReference "WebRTC" */;
+			productName = WebRTC;
+		};
+		3010A0010000000000000011 /* PirikuraCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3010A0010000000000000010 /* XCLocalSwiftPackageReference "PirikuraCore" */;
+			productName = PirikuraCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3010A0010000000000000001 /* Project object */;
+}

@@ -1,0 +1,15 @@
+/* Pirikura Lock Screen capture */
+"lk.count %lld %lld" = "%1$lld/%2$lld";
+"lk.flip" = "カメラを切り替え";
+"lk.open" = "Pirikuraを開く";
+"lk.shoot" = "6枚撮る";
+"lk.countdown %lld" = "%lld";
+"lk.poseOf %lld %lld" = "ポーズ %1$lld / %2$lld";
+"lk.pose.peace" = "ピース";
+"lk.pose.heart" = "ハートの手";
+"lk.pose.surprised" = "びっくり！";
+"lk.pose.cheek" = "ほっぺに手";
+"lk.pose.wink" = "ウインク";
+"lk.pose.free" = "自由なポーズ";
+"lk.copyPino" = "ピノのまねをしてね";
+"lk.done" = "撮影完了！ロックを解除してPirikuraでシートを作ろう。";
