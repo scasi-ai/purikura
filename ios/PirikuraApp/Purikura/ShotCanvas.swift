@@ -150,7 +150,7 @@ extension ItemView {
 }
 
 /// Pens (§7.4): neon glows, glitter sparkles in a rainbow, outline is white with a coloured edge, highlighter is wide
-/// and see-through.
+/// and see-through, the heart roll stamps a chain of looped hearts along the line.
 struct StrokeView: View {
     let pen: RakugakiDocument.Pen
     let colour: Color
@@ -180,8 +180,144 @@ struct StrokeView: View {
             }
         case .highlighter:
             path.stroke(colour.opacity(0.45), style: StrokeStyle(lineWidth: w * 2.4, lineCap: .butt, lineJoin: .round))
+        case .heartRoll:
+            HeartRoll(points: points.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }, width: w)
         case .eraser:
             EmptyView()
+        }
+    }
+}
+
+/// The heart roll stamp: one light-blue ribbon looping into hearts, with small pink and purple hearts floating over
+/// every other loop. The pattern is drawn as curves and bent along the stroke, so it stays sharp and unbroken at any
+/// size. Like the glitter pen it has its own colours. A new heart appears each time the stroke is long enough for one.
+struct HeartRoll: View {
+    /// The stroke, in view coordinates.
+    let points: [CGPoint]
+    /// The pen width; one repeat of the pattern is `period` pen widths long.
+    let width: CGFloat
+
+    static let period: CGFloat = 4
+    /// The pattern's full height in pen widths, floating hearts included.
+    static let height: CGFloat = 8.4
+
+    var body: some View {
+        let unit = width * Self.period / Self.repeatLength
+        let line = Spine(points, smoothing: width * 1.5)
+        let count = max(1, Int(line.length / (width * Self.period)))
+        Canvas { context, _ in
+            guard line.length > 0 else { return }
+            /// From the design's units (x along the roll, y down, 0 on the stroke) to the view.
+            func place(_ p: CGPoint, _ index: Int) -> CGPoint {
+                line.point(at: (CGFloat(index) * Self.repeatLength + Self.repeatLength / 2 + p.x) * unit, offset: p.y * unit)
+            }
+            var ribbon = Path()
+            for index in 0..<count {
+                for (step, p) in Self.loop.enumerated() {
+                    if index == 0, step == 0 { ribbon.move(to: place(p, index)) } else { ribbon.addLine(to: place(p, index)) }
+                }
+            }
+            func stroke(_ colour: UInt32, _ size: CGFloat) {
+                context.stroke(ribbon, with: .color(Color(hex: colour)), style: StrokeStyle(lineWidth: size * unit, lineCap: .round, lineJoin: .round))
+            }
+            stroke(0xA6CEF8, 8)
+            stroke(0xD6EAFE, 3.4)
+            for index in stride(from: 0, to: count, by: 2) {
+                let pink = index % 4 == 0
+                let centre = CGPoint(x: pink ? 5 : -4, y: -78), tilt: CGFloat = pink ? 0.2 : 0.3
+                // Turned with the stroke but not bent by it: at this distance from the line a curve would squash it.
+                let middle = place(centre, index), top = place(CGPoint(x: centre.x, y: centre.y - 10), index)
+                let turn = atan2(top.y - middle.y, top.x - middle.x) + .pi / 2 + tilt
+                var heart = Path()
+                heart.addLines(Self.heart)
+                heart.closeSubpath()
+                heart = heart.applying(CGAffineTransform(translationX: middle.x, y: middle.y).rotated(by: turn).scaledBy(x: unit, y: unit))
+                context.fill(heart, with: .color(Color(hex: pink ? 0xEBA9C6 : 0xD3B2F5)))
+                context.stroke(heart, with: .color(Color(hex: pink ? 0xDD91B0 : 0xBF9BEA)), style: StrokeStyle(lineWidth: 2.4 * unit, lineJoin: .round))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: The design
+
+    private static let repeatLength: CGFloat = 61
+
+    /// One repeat of the ribbon: up through the crossing, round the right lobe, into the notch, and the same mirrored.
+    private static let loop: [CGPoint] = {
+        let half = curve(from: CGPoint(x: -30.5, y: 44), [
+            (CGPoint(x: -18, y: 44), CGPoint(x: -9, y: 33), CGPoint(x: 0, y: 22)),
+            (CGPoint(x: 11, y: 8.6), CGPoint(x: 28, y: -5), CGPoint(x: 28, y: -24)),
+            (CGPoint(x: 28, y: -36), CGPoint(x: 22, y: -44), CGPoint(x: 14, y: -44)),
+            (CGPoint(x: 6, y: -44), CGPoint(x: 0, y: -38), CGPoint(x: 0, y: -29)),
+        ])
+        return half + half.reversed().dropFirst().map { CGPoint(x: -$0.x, y: $0.y) }
+    }()
+
+    /// A small floating heart around its centre.
+    private static let heart: [CGPoint] = {
+        let half = curve(from: CGPoint(x: 0, y: 12), [
+            (CGPoint(x: 5, y: 8), CGPoint(x: 13, y: 3), CGPoint(x: 13, y: -4)),
+            (CGPoint(x: 13, y: -12), CGPoint(x: 3, y: -13), CGPoint(x: 0, y: -6)),
+        ])
+        return half + half.reversed().dropFirst().map { CGPoint(x: -$0.x, y: $0.y) }
+    }()
+
+    private static func curve(from start: CGPoint, _ parts: [(CGPoint, CGPoint, CGPoint)]) -> [CGPoint] {
+        var out = [start], a = start
+        for (b, c, d) in parts {
+            for step in 1...12 {
+                let t = CGFloat(step) / 12, u = 1 - t
+                func mix(_ k: KeyPath<CGPoint, CGFloat>) -> CGFloat {
+                    u * u * u * a[keyPath: k] + 3 * u * u * t * b[keyPath: k] + 3 * u * t * t * c[keyPath: k] + t * t * t * d[keyPath: k]
+                }
+                out.append(CGPoint(x: mix(\.x), y: mix(\.y)))
+            }
+            a = d
+        }
+        return out
+    }
+
+    /// The stroke as evenly spaced, smoothed points, so the pattern can be placed by distance along it.
+    private struct Spine {
+        private(set) var length: CGFloat = 0
+        private var dots: [CGPoint] = []
+        private var step: CGFloat = 1
+        /// The side the hearts stand on: upright whichever way the stroke starts out.
+        private var side: CGFloat = 1
+
+        init(_ raw: [CGPoint], smoothing: CGFloat) {
+            guard let first = raw.first else { return }
+            step = max(0.5, smoothing / 6)
+            dots = [first]
+            for p in raw.dropFirst() {
+                while let last = dots.last, hypot(p.x - last.x, p.y - last.y) >= step {
+                    let d = hypot(p.x - last.x, p.y - last.y)
+                    dots.append(CGPoint(x: last.x + (p.x - last.x) / d * step, y: last.y + (p.y - last.y) / d * step))
+                }
+            }
+            // Even the smallest dab stamps one heart, level.
+            if dots.count == 1 { dots.append(CGPoint(x: first.x + step, y: first.y)) }
+            // A finger's jitter would shake the hearts: average each point with its neighbours, fewer near the ends.
+            let source = dots
+            for i in source.indices {
+                let reach = min(6, i, source.count - 1 - i)
+                let near = source[(i - reach)...(i + reach)]
+                dots[i] = CGPoint(x: near.map(\.x).reduce(0, +) / CGFloat(near.count), y: near.map(\.y).reduce(0, +) / CGFloat(near.count))
+            }
+            length = CGFloat(dots.count - 1) * step
+            let early = dots[min(dots.count - 1, 24)]
+            side = early.x < dots[0].x - step ? -1 : 1
+        }
+
+        /// The place `distance` along the stroke and `offset` to its side; past the ends it carries straight on.
+        func point(at distance: CGFloat, offset: CGFloat) -> CGPoint {
+            let exact = distance / step
+            let i = min(dots.count - 2, max(0, Int(exact.rounded(.down))))
+            let a = dots[i], b = dots[i + 1], t = exact - CGFloat(i)
+            let before = dots[max(0, i - 5)], after = dots[min(dots.count - 1, i + 6)]
+            let dx = after.x - before.x, dy = after.y - before.y, d = max(0.001, hypot(dx, dy))
+            return CGPoint(x: a.x + (b.x - a.x) * t - dy / d * offset * side, y: a.y + (b.y - a.y) * t + dx / d * offset * side)
         }
     }
 }

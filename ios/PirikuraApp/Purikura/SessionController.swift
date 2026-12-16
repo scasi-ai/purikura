@@ -539,8 +539,9 @@ final class SessionController {
     /// The eraser removes the topmost stroke passing near the finger.
     func erase(near point: Point, on shot: Int) {
         let hit = doc.items(on: shot).reversed().first { item in
-            guard case .stroke(_, _, let width, let points) = item.content else { return false }
-            let reach = max(0.02, width / 400)
+            guard case .stroke(let pen, _, let width, let points) = item.content else { return false }
+            // A roll stamp's pattern is much taller than its line.
+            let reach = max(0.02, width / 400 * (pen == .heartRoll ? HeartRoll.height / 2 : 1))
             return points.contains { abs($0.x - point.x) < reach && abs($0.y - point.y) < reach }
         }
         if let hit { doc.delete(hit.id, on: shot, by: me.id); share() }

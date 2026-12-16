@@ -1158,6 +1158,7 @@
 "pk.pen.glitter" = "글리터 펜";
 "pk.pen.outline" = "외곽선 펜";
 "pk.pen.highlighter" = "형광펜";
+"pk.pen.heartRoll" = "하트 롤";
 "pk.pen.eraser" = "지우개";
 "pk.colour" = "색";
 "pk.tool.pens" = "펜";

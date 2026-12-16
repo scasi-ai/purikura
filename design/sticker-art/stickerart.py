@@ -701,18 +701,30 @@ a.line(OUT, 1.6, P("M 48 59 Q 51 62 54 59"))
 a.fill(BLUSH, ell(35, 60, 3.6, 2))
 a.fill(BLUSH, ell(67, 60, 3.6, 2))
 
-# 9 star
+# 9 star (no face: owner decision)
 a = art("star", "kawaii", "Hoshi", "ほし", "별",
-        "A soft round-pointed yellow star with a wink and a sparkle by its cheek.")
-ks = star(50, 52, 42, 22, round_=1)
-a.shape("#FFE07A", OUT, OW, ks)
-a.op("#FFF4C2", "-", 0, ell(38, 36, 6, 4), atop=True)
-a.op("#F6C65B", "-", 0, P("M 0 66 Q 50 80 100 62 L 100 100 L 0 100 Z"), atop=True)
-a.line(OUT, OW, ks)
-k_face(a, 50, 52, 14, 2.4, "u", wink=True)
+        "A plain cream star with soft points, a pink sparkle above it and a blue one below.")
+
+
+def soft_star(cx, cy, r_out, r_in, tip=0.2, dip=0.1):
+    """Straight-sided star with rounded tips and slightly rounded inner corners."""
+    pts = []
+    for k in range(10):
+        r, t = (r_in if k % 2 else r_out), math.radians(-90 + 36 * k)
+        pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    along = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+    d = []
+    for k, p in enumerate(pts):
+        cut = dip if k % 2 else tip
+        d += ["L" if k else "M", *along(p, pts[k - 1], cut), "Q", *p, *along(p, pts[(k + 1) % 10], cut)]
+    return P(*d, "Z")
+
+
+STAR_OUT = "#4A3D42"
+a.shape("#FBF0D2", STAR_OUT, 2.6, soft_star(50, 54, 40, 22, tip=0.28, dip=0.14))
 with tagged(a, "fx"):
-    k_sparkles(a, (84, 18, 6))
-    a.op("-", OUT, 1.4, sparkle(84, 18, 6))
+    a.shape("#FBD9E4", STAR_OUT, 1.8, sparkle(87, 17, 8, thin=0.7))
+    a.shape("#BFDDFB", STAR_OUT, 1.8, sparkle(12, 86, 7, thin=0.7))
 
 # 10 ghost
 a = art("ghost", "kawaii", "Obake", "おばけ", "유령",

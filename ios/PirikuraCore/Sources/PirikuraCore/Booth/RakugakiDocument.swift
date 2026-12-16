@@ -4,7 +4,8 @@ import Foundation
 /// Together, sent to everyone (§4: strokes and moves appear live). Anyone can move, scale, rotate, re-layer or delete
 /// any object; undo and redo are per person (§7.4).
 public struct RakugakiDocument: Sendable, Equatable {
-    public enum Pen: String, Codable, Sendable { case neon, glitter, outline, highlighter, eraser }
+    /// `heartRoll` is a roll stamp: a repeating pattern laid along the stroke.
+    public enum Pen: String, Codable, Sendable { case neon, glitter, outline, highlighter, heartRoll, eraser }
 
     public enum Content: Equatable, Sendable, Codable {
         case stroke(pen: Pen, colour: UInt32, width: Double, points: [Point])

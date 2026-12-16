@@ -37,8 +37,18 @@ final class PurikuraJourneyTests: XCTestCase {
             let start = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.7))
             start.press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.75)))
         }
-        let favourite = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add '")).firstMatch
-        if favourite.waitForExistence(timeout: 3) { favourite.tap() }
+        // The tool tray has no stickers of its own until someone pins one.
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add '")).firstMatch.exists, "Preset favourites in the tool tray")
+        app.buttons["Stickers, emoji and Genmoji"].firstMatch.tap()
+        let kawaii = app.buttons["Kawaii"].firstMatch
+        XCTAssertTrue(kawaii.waitForExistence(timeout: 5), "No Kawaii pack")
+        for _ in 0..<6 where !kawaii.isHittable { app.buttons["Cats"].firstMatch.swipeLeft() }
+        kawaii.tap()
+        let star = app.buttons["Hoshi"].firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 8), "No star sticker")
+        shot("Kawaii pack")
+        star.tap()
+        if app.buttons["stickers.done"].waitForExistence(timeout: 2) { app.buttons["stickers.done"].tap() }
         shot("Rakugaki decorated")
         app.buttons["rakugaki.finish"].tap()
         XCTAssertTrue(app.buttons["sheets.done"].waitForExistence(timeout: 15), "Sheet chooser did not open")
@@ -108,6 +118,105 @@ final class PurikuraJourneyTests: XCTestCase {
         app.swipeDown()
         sleep(2)
         shot("Shoot with bunny ears")
+    }
+
+    /// Beauty parity (board beautyTune): Skin, Eyes and Face shape, each alone at a high setting, reach the saved
+    /// photo of the same fixture portrait. Where each effect lands is checked by ContractChecks/beauty on a Mac: the
+    /// Simulator finds the face but misplaces its eyes and lips.
+    func testBeautySlidersChangeTheSavedPhotoIndependently() throws {
+        // The shutter must wait for a tap, and settings are read at launch.
+        app.terminate()
+        app.launchArguments += ["-pk.solo.shutter", "tap"]
+        app.launch()
+        XCTAssertTrue(app.buttons["home.solo"].waitForExistence(timeout: 20), "Home did not appear")
+        app.buttons["home.solo"].tap()
+        allowSystemPrompt()
+        // Fixture-Portrait-1's face on the review screen, in fractions of the window.
+        let face = CGRect(x: 0.2, y: 0.39, width: 0.67, height: 0.27)
+        let zero = try shootWithBeauty(nil)
+        let noise = PixelProbe.changedFraction(zero, try shootWithBeauty(nil), in: face)
+        XCTAssertLessThan(noise, 0.0001, "Two shots at zero differ, so a comparison means nothing")
+        for label in ["Skin", "Eyes", "Face shape"] {
+            let changed = PixelProbe.changedFraction(zero, try shootWithBeauty(label), in: face)
+            print("BEAUTY \(label) changed \(changed), noise \(noise)")
+            XCTAssertGreaterThan(changed, 0.0005, "\(label) at a high setting did not change the saved photo")
+        }
+    }
+
+    /// Sets Beauty to Off plus at most one slider in the effects sheet, shoots, and returns the review screen (the
+    /// finished photo fills it). Redo then leaves the same shot ready to take again.
+    private func shootWithBeauty(_ slider: String?) throws -> CGImage {
+        let effects = app.buttons["shoot.effects"]
+        XCTAssertTrue(effects.waitForExistence(timeout: 10))
+        effects.tap()
+        let bar = app.navigationBars.firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "Effects sheet did not open")
+        // Beauty is at the end of a lazy Form: its rows don't exist until scrolled near.
+        let off = app.buttons["Off"]
+        for _ in 0..<8 where !(off.exists && off.isHittable) { app.swipeUp() }
+        XCTAssertTrue(off.exists, "Beauty level control did not show")
+        off.tap()
+        let reset = app.buttons["Reset to the level"]
+        reveal(reset)
+        reset.tap()
+        if let slider {
+            let control = app.sliders[slider]
+            reveal(control)
+            control.adjust(toNormalizedSliderPosition: 0.95)
+            shot("Beauty sheet \(slider)")
+        }
+        // Dragging the bar moves the sheet itself; a swipe on the Form would only scroll it.
+        let shutter = app.buttons["shoot.shutter"]
+        for _ in 0..<3 where bar.exists {
+            bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
+            _ = bar.waitForNonExistence(timeout: 3)
+        }
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10), "Shoot screen did not return after closing the effects sheet")
+        shutter.tap()
+        XCTAssertTrue(app.buttons["shoot.next"].waitForExistence(timeout: 30), "Review did not show after the shot")
+        sleep(1)
+        shot("Beauty \(slider ?? "zero")")
+        let photo = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
+        let redo = app.buttons["Redo"]
+        XCTAssertTrue(redo.waitForExistence(timeout: 5), "Redo did not show")
+        redo.tap()
+        return photo
+    }
+
+    private func reveal(_ element: XCUIElement) {
+        for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeUp() }
+        XCTAssertTrue(element.exists && element.isHittable, "\(element) not reachable")
+    }
+
+    /// The heart roll stamp: pick it in the pens row, drag, and the pattern is on the photo; the eraser takes it off
+    /// when it touches the hearts rather than the line itself.
+    func testHeartRollStampDrawsAndErases() throws {
+        app.buttons["home.solo"].tap()
+        allowSystemPrompt()
+        XCTAssertTrue(app.buttons["rakugaki.finish"].waitForExistence(timeout: 120), "Rakugaki did not open after the shoot")
+        let canvas = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Shot 1 canvas'")).firstMatch
+        XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+        func at(_ x: Double, _ y: Double) -> XCUICoordinate { canvas.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        let roll = app.buttons["Heart roll"]
+        XCTAssertTrue(roll.waitForExistence(timeout: 5), "No heart roll pen")
+        roll.tap()
+        let before = PixelProbe.sample(canvas)
+        at(0.1, 0.75).press(forDuration: 0.05, thenDragTo: at(0.9, 0.75))
+        sleep(1)
+        shot("Heart roll")
+        let stamped = PixelProbe.difference(before, PixelProbe.sample(canvas))
+        XCTAssertGreaterThan(stamped, 0.005, "The roll stamp drew nothing")
+        app.buttons["Eraser"].tap()
+        at(0.5, 0.72).tap()
+        sleep(1)
+        XCTAssertLessThan(PixelProbe.difference(before, PixelProbe.sample(canvas)), stamped / 4, "The eraser left the roll stamp")
+        // A tiny dab still stamps one heart.
+        roll.tap()
+        at(0.5, 0.5).press(forDuration: 0.05, thenDragTo: at(0.505, 0.5))
+        sleep(1)
+        shot("Heart dab")
+        XCTAssertGreaterThan(PixelProbe.difference(before, PixelProbe.sample(canvas)), 0.0005, "A short stroke drew nothing")
     }
 
     func testLiveBoothOpensWithACode() throws {

@@ -34,17 +34,10 @@ struct RakugakiView: View {
     enum Tool { case pen, select }
 
     private static let colours: [UInt32] = [0xFF4F9A, 0x2EF2FF, 0xFFD23F, 0x7CFF6B, 0xB28CFF, 0xFFFFFF]
-    /// Pinned stickers (long-press in the sticker sheet).
-    @AppStorage("pk.favourites") private var favouritesRaw = "🦄,💖,✨"
-    /// How often each emoji sticker has been placed: "glyph:count" pairs.
-    @AppStorage("pk.stickerUse") private var usageRaw = ""
-    /// The favourites bar fills itself (boards 7.4): pinned stickers always first, then the most-used ones.
-    private var favourites: [String] {
-        let pinned = favouritesRaw.split(separator: ",").map(String.init).filter { !$0.isEmpty }
-        let used = StickerUsage.parse(usageRaw).sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
-            .map(\.key).filter { !pinned.contains($0) }
-        return Array((pinned + used).prefix(max(6, pinned.count)))
-    }
+    /// Pinned stickers (long-press in the sticker sheet). Only what the person pins shows; nothing is preset or added
+    /// automatically (owner decision).
+    @AppStorage("pk.favourites") private var favouritesRaw = ""
+    private var favourites: [String] { favouritesRaw.split(separator: ",").map(String.init) }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
@@ -61,7 +54,7 @@ struct RakugakiView: View {
                                 canvas
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                                     .layoutPriority(1)
-                                favouritesRow
+                                if !favourites.isEmpty { favouritesRow }
                             }
                             VStack(spacing: PKSpace.s) {
                                 bottomPanel
@@ -108,9 +101,8 @@ struct RakugakiView: View {
             tool = .pen
         })
         .sheet(isPresented: $showStickers) { Group {
-            PurikuraStickerSheet(controller: controller, shot: shot) { item, glyph in
+            PurikuraStickerSheet(controller: controller, shot: shot) { item, _ in
                 selected = item.id; tool = .select
-                if let glyph { remember(glyph) }
             }
             .presentationDetents([.medium, .large])
             .presentationBackgroundInteraction(.enabled(upThrough: .medium))
@@ -259,13 +251,18 @@ struct RakugakiView: View {
             }
             HStack(alignment: .top, spacing: PKSpace.xs) {
                 // Labelled swatches that draw each pen's own look.
-                ForEach([RakugakiDocument.Pen.neon, .glitter, .outline, .highlighter, .eraser], id: \.self) { kind in
+                ForEach([RakugakiDocument.Pen.neon, .glitter, .outline, .highlighter, .heartRoll, .eraser], id: \.self) { kind in
                     let on = pen == kind && tool == .pen
                     Button { pen = kind; tool = .pen } label: {
                         VStack(spacing: PKSpace.xxs) {
                             ZStack {
                                 Circle().fill(theme.chipSoft)
-                                if kind == .eraser { Image(systemName: "eraser").pkFont(.label).foregroundStyle(theme.ink) } else {
+                                if kind == .eraser { Image(systemName: "eraser").pkFont(.label).foregroundStyle(theme.ink) } else if kind == .heartRoll {
+                                    // One heart of the pattern, so it reads at this size.
+                                    StrokeView(pen: kind, colour: Color(hex: colour), width: 34, points: [Point(x: 0.34, y: 0.62), Point(x: 0.36, y: 0.62)],
+                                               size: CGSize(width: 38, height: 38))
+                                        .frame(width: 38, height: 38)
+                                } else {
                                     StrokeView(pen: kind, colour: Color(hex: colour), width: 7,
                                                points: [Point(x: 0.1, y: 0.7), Point(x: 0.4, y: 0.3), Point(x: 0.65, y: 0.65), Point(x: 0.9, y: 0.3)],
                                                size: CGSize(width: 26, height: 14))
@@ -313,13 +310,15 @@ struct RakugakiView: View {
     }
 
     /// The slim tool tray (boards 7.4): ✏︎ Pens, ♡ Stickers, Aa Text, 🪄 AI in the board's order, the app's extra
-    /// tools, then ••• More, a divider and the favourites. Labelled tools, scrolling if they don't all fit.
+    /// tools, then ••• More, then any pinned favourites. Labelled tools, scrolling if they don't all fit.
     private var toolBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: PKSpace.xxs) {
                 toolButtons
-                Divider().frame(height: 22)
-                favouriteButtons
+                if !favourites.isEmpty {
+                    Divider().frame(height: 22)
+                    favouriteButtons
+                }
             }
             .padding(.horizontal, PKSpace.xs).padding(.vertical, PKSpace.xs)
         }
@@ -362,7 +361,7 @@ struct RakugakiView: View {
 
     private var favouriteButtons: some View {
         ForEach(favourites, id: \.self) { glyph in
-            Button { let item = controller.decorate(.sticker(glyph), on: shot, motion: StickerMotion.bounce.rawValue); selected = item.id; tool = .select; remember(glyph) } label: {
+            Button { let item = controller.decorate(.sticker(glyph), on: shot, motion: StickerMotion.bounce.rawValue); selected = item.id; tool = .select } label: {
                 Text(verbatim: glyph).pkFont(.headline).frame(minWidth: 36, minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -545,12 +544,6 @@ struct RakugakiView: View {
         }?.id
     }
 
-    /// Counts a placed emoji sticker, so the most-used ones join the favourites bar after the pinned ones.
-    private func remember(_ glyph: String) {
-        var counts = StickerUsage.parse(usageRaw)
-        counts[glyph, default: 0] += 1
-        usageRaw = StickerUsage.format(counts)
-    }
 }
 
 /// Typed text in purikura lettering, English or Japanese.
@@ -718,23 +711,5 @@ private struct MoreTools: View {
             }
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Sticker use counts for the automatic favourites, kept as "glyph:count" pairs separated by commas.
-enum StickerUsage {
-    static func parse(_ raw: String) -> [String: Int] {
-        var out: [String: Int] = [:]
-        for pair in raw.split(separator: ",") {
-            guard let colon = pair.lastIndex(of: ":"), let count = Int(pair[pair.index(after: colon)...]) else { continue }
-            let glyph = String(pair[..<colon])
-            if !glyph.isEmpty { out[glyph] = count }
-        }
-        return out
-    }
-
-    /// Keeps the 24 most used, so the stored list stays small.
-    static func format(_ counts: [String: Int]) -> String {
-        counts.sorted { $0.value > $1.value }.prefix(24).map { "\($0.key):\($0.value)" }.joined(separator: ",")
     }
 }

@@ -38,9 +38,10 @@ struct HomeView: View {
                     Button { choose(.myStickers) } label: { Label("pk.myStickers", glyph: "🧸") }
                         .buttonStyle(.pkSecondary)
                     Menu {
-                        Button { choose(.themes) } label: { Label("pk.theme", glyph: "🎨") }
+                        // Symbols, not board glyphs: a menu never draws a glyph icon, and its hidden text hides the row from VoiceOver.
+                        Button { choose(.themes) } label: { Label("pk.theme", systemImage: "paintpalette") }
                         Button { choose(.circles) } label: { Label("pk.circles", systemImage: "person.3") }
-                        Button { choose(.settings) } label: { Label("pk.settings", glyph: "⚙︎") }
+                        Button { choose(.settings) } label: { Label("pk.settings", systemImage: "gearshape") }
                     } label: { Label("pk.more", glyph: "•••") }
                     .buttonStyle(.pkSecondary)
                     .accessibilityLabel(Text("pk.more"))

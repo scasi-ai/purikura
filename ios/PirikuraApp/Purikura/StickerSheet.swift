@@ -198,7 +198,7 @@ struct PurikuraStickerSheet: View {
         }
     }
 
-    @AppStorage("pk.favourites") private var favouritesRaw = "🦄,💖,✨"
+    @AppStorage("pk.favourites") private var favouritesRaw = ""
     private var pinned: [String] { favouritesRaw.split(separator: ",").map(String.init) }
 
     /// Long-press a sticker to pin it to the rakugaki bar (up to six).
