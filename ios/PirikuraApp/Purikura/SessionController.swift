@@ -249,7 +249,11 @@ final class SessionController {
                                    colours: FaceColours = FaceColours()) -> Data? {
         guard let image = UIImage(data: data), let cg = image.cgImage else { return nil }
         var ci = CIImage(cgImage: cg).oriented(CGImagePropertyOrientation(image.imageOrientation))
-        ci = Beauty.still(ci, beauty)
+        // Same contract as the live preview (Beauty.apply): a fresh, full-resolution detection here, not a
+        // reused preview-frame cache, so export matches whatever the shooter last saw on screen.
+        let v = beauty.resolved
+        let faces = (v.skin > 0 || v.eyes > 0 || v.face > 0) ? Beauty.faces(in: ci) : []
+        ci = Beauty.apply(ci, beauty, faces: faces)
         if colours.isOn {
             let person = colours.hair != nil ? CameraLooks.personMask(ci, accurate: true) : nil
             ci = FaceColourFX.apply(ci, colours, person: person)

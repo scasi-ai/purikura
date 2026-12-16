@@ -37,15 +37,50 @@ struct BeautySettings: Codable, Equatable {
 }
 
 enum Beauty {
-    /// The live preview: soft skin, brightness and auto-enhance; cheap enough for every frame.
-    static func preview(_ image: CIImage, _ settings: BeautySettings) -> CIImage {
+    /// One face's geometry (pixel space, matching the image's own extent), kept to just what the effects need so
+    /// the same detection can drive the live preview and the exported still with identical results.
+    struct Face {
+        let confidence: Float
+        /// Vision's whole-face box.
+        let boundingBox: CGRect
+        let leftEye: [CGPoint]
+        let rightEye: [CGPoint]
+        let outerLips: [CGPoint]
+    }
+
+    /// Below this, a detection is treated as no face at all rather than risk warping something that might not
+    /// be one.
+    static let minFaceConfidence: Float = 0.5
+
+    /// Detects faces with landmarks in `image`'s own pixel space. Low-confidence results are dropped; an empty
+    /// array must be treated by callers exactly like "no face in frame", never like "skip the check".
+    static func faces(in image: CIImage) -> [Face] {
+        let origin = image.transformed(by: CGAffineTransform(translationX: -image.extent.minX, y: -image.extent.minY))
+        let request = VNDetectFaceLandmarksRequest()
+        guard (try? VNImageRequestHandler(ciImage: origin).perform([request])) != nil else { return [] }
+        let size = image.extent.size
+        return (request.results ?? []).compactMap { face in
+            guard face.confidence >= minFaceConfidence, let landmarks = face.landmarks else { return nil }
+            let box = face.boundingBox
+            let rect = CGRect(x: image.extent.minX + box.minX * size.width, y: image.extent.minY + box.minY * size.height,
+                               width: box.width * size.width, height: box.height * size.height)
+            func points(_ region: VNFaceLandmarkRegion2D?) -> [CGPoint] {
+                (region?.pointsInImage(imageSize: size) ?? []).map { CGPoint(x: $0.x + image.extent.minX, y: $0.y + image.extent.minY) }
+            }
+            return Face(confidence: face.confidence, boundingBox: rect, leftEye: points(landmarks.leftEye),
+                        rightEye: points(landmarks.rightEye), outerLips: points(landmarks.outerLips))
+        }
+    }
+
+    /// The one effect contract: live preview and the exported still both call this with the same settings and
+    /// the same kind of face geometry, so what you see while shooting is what you get afterwards. Pass an empty
+    /// `faces` for "no face detected" — every face-dependent effect is then a clean no-op, never a guess.
+    static func apply(_ image: CIImage, _ settings: BeautySettings, faces: [Face]) -> CIImage {
         let v = settings.resolved
         var out = image
-        if v.skin > 0 {
-            let soft = image.clampedToExtent().applyingGaussianBlur(sigma: 3 + v.skin * 5).cropped(to: image.extent)
-            out = soft.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat(v.skin * 0.45))])
-                .composited(over: image)
-        }
+        if v.skin > 0 { out = skin(out, faces: faces, amount: v.skin) }
+        if v.eyes > 0 { out = eyes(out, faces: faces, amount: v.eyes) }
+        if v.face > 0 { out = faceShape(out, faces: faces, amount: v.face) }
         if v.bright > 0 { out = out.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: v.bright * 0.5]) }
         if settings.autoEnhance {
             out = out.applyingFilter("CIVibrance", parameters: ["inputAmount": 0.25])
@@ -54,34 +89,105 @@ enum Beauty {
         return out.cropped(to: image.extent)
     }
 
-    /// The full still: everything in the preview, plus bigger eyes and a slimmer face from the face's landmarks.
-    static func still(_ image: CIImage, _ settings: BeautySettings) -> CIImage {
-        var out = preview(image, settings)
-        let v = settings.resolved
-        guard v.eyes > 0 || v.face > 0 else { return out }
-        let request = VNDetectFaceLandmarksRequest()
-        try? VNImageRequestHandler(ciImage: image).perform([request])
-        let extent = image.extent
-        for face in request.results ?? [] {
-            let box = face.boundingBox
-            let w = box.width * extent.width
-            func point(_ p: CGPoint) -> CIVector {
-                CIVector(x: extent.minX + (box.minX + p.x * box.width) * extent.width, y: extent.minY + (box.minY + p.y * box.height) * extent.height)
-            }
-            if v.eyes > 0, let left = face.landmarks?.leftPupil?.normalizedPoints.first, let right = face.landmarks?.rightPupil?.normalizedPoints.first {
-                for eye in [left, right] {
-                    out = out.applyingFilter("CIBumpDistortion", parameters: [
-                        kCIInputCenterKey: point(eye), kCIInputRadiusKey: w * 0.14, kCIInputScaleKey: v.eyes * 0.35,
-                    ])
-                }
-            }
-            if v.face > 0 {
-                out = out.applyingFilter("CIPinchDistortion", parameters: [
-                    kCIInputCenterKey: point(CGPoint(x: 0.5, y: 0.25)), kCIInputRadiusKey: w * 0.75, kCIInputScaleKey: v.face * 0.18,
-                ])
+    // MARK: Skin
+
+    /// Softens texture inside each face only; eyes, lips and everything outside the face (hair included) are
+    /// untouched. A no-op without a detected face, instead of smoothing the whole frame.
+    private static func skin(_ image: CIImage, faces: [Face], amount: Double) -> CIImage {
+        guard !faces.isEmpty else { return image }
+        let soften = image.clampedToExtent().applyingGaussianBlur(sigma: 1.5 + amount * 3.5).cropped(to: image.extent)
+        let styled = soften.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: CGFloat(amount * 0.45))])
+            .composited(over: image)
+        var out = image
+        for face in faces {
+            guard let mask = faceMask(for: face, in: image.extent) else { continue }
+            out = styled.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: out, kCIInputMaskImageKey: mask])
+        }
+        return out.cropped(to: image.extent)
+    }
+
+    // MARK: Eyes
+
+    /// A localized, masked bump on each eye alone: the warp can only ever show up inside that eye's own
+    /// silhouette, never on the brow, cheek or eyelid crease around it.
+    private static func eyes(_ image: CIImage, faces: [Face], amount: Double) -> CIImage {
+        guard !faces.isEmpty else { return image }
+        var out = image
+        for face in faces {
+            for eye in [face.leftEye, face.rightEye] {
+                guard let box = bounds(of: eye), box.width > 1, box.height > 1, let mask = eyeMask(for: eye, in: image.extent) else { continue }
+                let widened = out.applyingFilter("CIBumpDistortion", parameters: [
+                    kCIInputCenterKey: CIVector(x: box.midX, y: box.midY),
+                    kCIInputRadiusKey: max(box.width, box.height) * 0.9, kCIInputScaleKey: amount * 0.35,
+                ]).cropped(to: image.extent)
+                out = widened.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: out, kCIInputMaskImageKey: mask])
             }
         }
-        return out.cropped(to: extent)
+        return out.cropped(to: image.extent)
+    }
+
+    // MARK: Face shape
+
+    /// A masked pinch toward a point at cheek height: the mask keeps the warp inside the face oval (so it never
+    /// reaches hair or background) and cuts the eyes and lips back out of it (so expression is never touched).
+    private static func faceShape(_ image: CIImage, faces: [Face], amount: Double) -> CIImage {
+        guard !faces.isEmpty else { return image }
+        var out = image
+        for face in faces {
+            guard let mask = faceMask(for: face, in: image.extent) else { continue }
+            let box = face.boundingBox
+            let center = CGPoint(x: box.midX, y: box.minY + box.height * 0.32)
+            let pinched = out.applyingFilter("CIPinchDistortion", parameters: [
+                kCIInputCenterKey: CIVector(cgPoint: center),
+                kCIInputRadiusKey: max(box.width, box.height) * 0.6, kCIInputScaleKey: amount * 0.22,
+            ]).cropped(to: image.extent)
+            out = pinched.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: out, kCIInputMaskImageKey: mask])
+        }
+        return out.cropped(to: image.extent)
+    }
+
+    // MARK: Masks
+
+    /// The face, as a soft oval inscribed in its bounding box, with the eyes and lips cut back out so skin and
+    /// face-shape effects never touch them (and never reach past the box into hair or background).
+    private static func faceMask(for face: Face, in extent: CGRect) -> CIImage? {
+        guard var base = oval(fitting: face.boundingBox, inset: 0.04, feather: 0.14, in: extent) else { return nil }
+        for region in [face.leftEye, face.rightEye, face.outerLips] {
+            guard let box = bounds(of: region) else { continue }
+            let padded = box.insetBy(dx: -box.width * 0.45, dy: -box.height * 0.8)
+            guard let cut = oval(fitting: padded, inset: 0, feather: 0.3, in: extent) else { continue }
+            base = subtracting(cut, from: base)
+        }
+        return base
+    }
+
+    /// One eye's own soft oval, padded a little beyond its contour so the bump has somewhere to push into.
+    private static func eyeMask(for eye: [CGPoint], in extent: CGRect) -> CIImage? {
+        guard let box = bounds(of: eye) else { return nil }
+        let padded = box.insetBy(dx: -box.width * 0.55, dy: -box.height * 1.1)
+        return oval(fitting: padded, inset: 0, feather: 0.4, in: extent)
+    }
+
+    /// An oval mask (white inside, feathering to black at the edge) fit to `rect`.
+    private static func oval(fitting rect: CGRect, inset: CGFloat, feather: CGFloat, in extent: CGRect) -> CIImage? {
+        let w = rect.width * (1 - inset), h = rect.height * (1 - inset)
+        guard w > 1, h > 1, let base = CIFilter(name: "CIRadialGradient", parameters: [
+            kCIInputCenterKey: CIVector(x: 0, y: 0),
+            "inputRadius0": 0.5 * Double(1 - feather), "inputRadius1": 0.5,
+            "inputColor0": CIColor.white, "inputColor1": CIColor.black,
+        ])?.outputImage else { return nil }
+        return base.transformed(by: CGAffineTransform(scaleX: w, y: h).concatenating(CGAffineTransform(translationX: rect.midX, y: rect.midY)))
+            .cropped(to: extent)
+    }
+
+    /// `base` with `cut` removed (`base AND NOT cut`, both treated as 0...1 masks).
+    private static func subtracting(_ cut: CIImage, from base: CIImage) -> CIImage {
+        base.applyingFilter("CIMinimumCompositing", parameters: [kCIInputBackgroundImageKey: cut.applyingFilter("CIColorInvert")])
+    }
+
+    private static func bounds(of points: [CGPoint]) -> CGRect? {
+        guard let first = points.first else { return nil }
+        return points.dropFirst().reduce(CGRect(origin: first, size: .zero)) { $0.union(CGRect(origin: $1, size: .zero)) }
     }
 }
 

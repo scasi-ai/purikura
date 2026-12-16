@@ -17,6 +17,8 @@ final class DualCameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDele
     private var lastTap = CFAbsoluteTime.zero
     private var look = LookRecipe()
     private var beauty: BeautySettings?
+    private var faces: [Beauty.Face] = []
+    private var faceTick = 0
     private var faceSet: FaceStickerSet?
     private var frameTap: (@Sendable (CIImage) -> Void)?
     /// Set before `start()`; frames go to the GPU preview.
@@ -125,7 +127,16 @@ final class DualCameraEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDele
         if isFront {
             let scale = min(1, 720 / max(image.extent.width, image.extent.height))
             var you = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
-            if let beauty { you = Beauty.preview(you, beauty) }
+            if let beauty {
+                let v = beauty.resolved
+                if v.skin > 0 || v.eyes > 0 || v.face > 0 {
+                    faceTick += 1
+                    if faceTick % 3 == 0 || faces.isEmpty { faces = Beauty.faces(in: you) }
+                } else {
+                    faces = []
+                }
+                you = Beauty.apply(you, beauty, faces: faces)
+            }
             if let faceSet { you = FaceStickers.overlayLive(faceSet, on: you) }
             front = you
             let now = CFAbsoluteTimeGetCurrent()

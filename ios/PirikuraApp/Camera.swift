@@ -449,6 +449,8 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
     private var portrait = PortraitSettings()
     private var personMask: CIImage?
     private var maskTick = 0
+    private var faces: [Beauty.Face] = []
+    private var faceTick = 0
     func setPortrait(_ value: PortraitSettings) {
         queue.async {
             let switched = value.on != self.portrait.on
@@ -955,7 +957,18 @@ private final class CameraEngine: NSObject, AVCaptureVideoDataOutputSampleBuffer
             personMask = nil
         }
         if portrait.on { filtered = CameraLooks.portrait(filtered, portrait, mask: personMask) }
-        if let beauty { filtered = Beauty.preview(filtered, beauty) }
+        if let beauty {
+            let v = beauty.resolved
+            if v.skin > 0 || v.eyes > 0 || v.face > 0 {
+                // Vision's face landmarks, refreshed every third frame like the person matte above. A check
+                // that comes back empty clears the cache immediately — a lost face is never kept warped.
+                faceTick += 1
+                if faceTick % 3 == 0 || faces.isEmpty { faces = Beauty.faces(in: small) }
+            } else {
+                faces = []
+            }
+            filtered = Beauty.apply(filtered, beauty, faces: faces)
+        }
         if colours.isOn { filtered = FaceColourFX.apply(filtered, colours, person: personMask) }
         if let faceSet { filtered = FaceStickers.overlayLive(faceSet, on: filtered) }
         frameSink?(filtered)
