@@ -57,6 +57,13 @@ enum Beauty {
     static func faces(in image: CIImage) -> [Face] {
         let origin = image.transformed(by: CGAffineTransform(translationX: -image.extent.minX, y: -image.extent.minY))
         let request = VNDetectFaceLandmarksRequest()
+        #if targetEnvironment(simulator)
+        // The Simulator can't create Vision's default inference context, which would read as "no face" in every photo.
+        // On the CPU it finds the face, though its landmarks are off; a device or a Mac is needed to judge placement.
+        if let cpu = try? request.supportedComputeStageDevices[.main]?.first(where: { if case .cpu = $0 { true } else { false } }) {
+            request.setComputeDevice(cpu, for: .main)
+        }
+        #endif
         guard (try? VNImageRequestHandler(ciImage: origin).perform([request])) != nil else { return [] }
         let size = image.extent.size
         return (request.results ?? []).compactMap { face in
@@ -152,9 +159,11 @@ enum Beauty {
     /// face-shape effects never touch them (and never reach past the box into hair or background).
     private static func faceMask(for face: Face, in extent: CGRect) -> CIImage? {
         guard var base = oval(fitting: face.boundingBox, inset: 0.04, feather: 0.14, in: extent) else { return nil }
-        for region in [face.leftEye, face.rightEye, face.outerLips] {
+        // Eyes are thin slits, so they need generous padding to cover the lids and lashes. Lips are already a full
+        // shape: the same padding there would cover most of the lower face and cancel the face-shape effect.
+        for (region, padX, padY) in [(face.leftEye, 0.45, 0.8), (face.rightEye, 0.45, 0.8), (face.outerLips, 0.2, 0.3)] as [([CGPoint], CGFloat, CGFloat)] {
             guard let box = bounds(of: region) else { continue }
-            let padded = box.insetBy(dx: -box.width * 0.45, dy: -box.height * 0.8)
+            let padded = box.insetBy(dx: -box.width * padX, dy: -box.height * padY)
             guard let cut = oval(fitting: padded, inset: 0, feather: 0.3, in: extent) else { continue }
             base = subtracting(cut, from: base)
         }
@@ -168,16 +177,21 @@ enum Beauty {
         return oval(fitting: padded, inset: 0, feather: 0.4, in: extent)
     }
 
-    /// An oval mask (white inside, feathering to black at the edge) fit to `rect`.
+    /// An oval mask (white inside, feathering to black at the edge) fit to `rect`. The gradient is made at the oval's
+    /// real size and place: a shared unit gradient told apart only by its transform renders wrongly once several are
+    /// combined in one Core Image graph (the second eye cancelled the first, so Eyes did nothing at all).
     private static func oval(fitting rect: CGRect, inset: CGFloat, feather: CGFloat, in extent: CGRect) -> CIImage? {
         let w = rect.width * (1 - inset), h = rect.height * (1 - inset)
+        let radius = max(w, h) / 2
         guard w > 1, h > 1, let base = CIFilter(name: "CIRadialGradient", parameters: [
-            kCIInputCenterKey: CIVector(x: 0, y: 0),
-            "inputRadius0": 0.5 * Double(1 - feather), "inputRadius1": 0.5,
+            kCIInputCenterKey: CIVector(x: rect.midX, y: rect.midY),
+            "inputRadius0": radius * (1 - feather), "inputRadius1": radius,
             "inputColor0": CIColor.white, "inputColor1": CIColor.black,
         ])?.outputImage else { return nil }
-        return base.transformed(by: CGAffineTransform(scaleX: w, y: h).concatenating(CGAffineTransform(translationX: rect.midX, y: rect.midY)))
-            .cropped(to: extent)
+        let squash = CGAffineTransform(translationX: -rect.midX, y: -rect.midY)
+            .concatenating(CGAffineTransform(scaleX: w / (radius * 2), y: h / (radius * 2)))
+            .concatenating(CGAffineTransform(translationX: rect.midX, y: rect.midY))
+        return base.transformed(by: squash).cropped(to: extent)
     }
 
     /// `base` with `cut` removed (`base AND NOT cut`, both treated as 0...1 masks).
