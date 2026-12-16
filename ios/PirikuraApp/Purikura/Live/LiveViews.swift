@@ -105,8 +105,8 @@ struct HostLobbyView: View {
             }
         }
         .sheet(isPresented: $showSettings) { Group { LiveSettingsSheet(booth: booth).presentationDetents([.medium]) }.pkSheet(theme) }
-        .sheet(isPresented: $showThemes) { item in Group {
-            ThemePickerView(selection: Binding(get: { booth.theme.rawValue }, set: { booth.setTheme(ThemePack(rawValue: item) ?? .kawaii) }))
+        .sheet(isPresented: $showThemes) { Group {
+            ThemePickerView(selection: Binding(get: { booth.theme.rawValue }, set: { item in booth.setTheme(ThemePack(rawValue: item) ?? .kawaii) }))
         }.pkSheet(theme) }
         .modifier(MicAsk(booth: booth))
         .modifier(BoothPersonCards(booth: booth))
@@ -1218,12 +1218,12 @@ struct LiveEffectsButton: View {
             .buttonStyle(.pkSecondary)
             .accessibilityLabel(Text("pk.camera.effects"))
             .accessibilityIdentifier("live.effects")
-            .sheet(isPresented: $open) { item in Group {
+            .sheet(isPresented: $open) { Group {
                 EffectsSheet(camera: camera,
-                             beauty: Binding(get: { camera.beauty ?? BeautySettings.load() }, set: { camera.beauty = item }),
-                             faceSet: Binding(get: { camera.faceSet }, set: { camera.faceSet = item }),
-                             colours: Binding(get: { camera.faceColours }, set: { camera.faceColours = item }),
-                             look: Binding(get: { camera.currentLook }, set: { camera.look(item) }))
+                             beauty: Binding(get: { camera.beauty ?? BeautySettings.load() }, set: { item in camera.beauty = item }),
+                             faceSet: Binding(get: { camera.faceSet }, set: { item in camera.faceSet = item }),
+                             colours: Binding(get: { camera.faceColours }, set: { item in camera.faceColours = item }),
+                             look: Binding(get: { camera.currentLook }, set: { item in camera.look(item) }))
                     .presentationDetents([.medium, .large])
             }.pkSheet(theme) }
     }

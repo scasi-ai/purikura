@@ -16,13 +16,14 @@ SCHEME="Pirikura"
 
 DESTINATION="${1:-}"
 if [[ -z "$DESTINATION" ]]; then
-    SIM_NAME="$(xcrun simctl list devices available iPhone 2>/dev/null \
-        | grep -m1 -oE '^\s*iPhone [^(]+' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-    if [[ -z "$SIM_NAME" ]]; then
+    # By id: the same name can exist on several iOS versions, or not on the newest, which a name alone means.
+    SIM_ID="$(xcrun simctl list devices available iPhone 2>/dev/null \
+        | grep -E '^[[:space:]]*iPhone ' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -n1 || true)"
+    if [[ -z "$SIM_ID" ]]; then
         echo "no installed iPhone Simulator found; pass a destination explicitly" >&2
         exit 1
     fi
-    DESTINATION="platform=iOS Simulator,name=$SIM_NAME"
+    DESTINATION="platform=iOS Simulator,id=$SIM_ID"
 fi
 
 echo "Building $SCHEME ($PROJECT) for: $DESTINATION"
@@ -30,4 +31,5 @@ xcodebuild \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
     -destination "$DESTINATION" \
+    ONLY_ACTIVE_ARCH=YES \
     build

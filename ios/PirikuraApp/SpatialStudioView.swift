@@ -11,6 +11,7 @@ struct SpatialStudioView: View {
     var existingModel: URL? = nil
     let insert: (SpatialPresets, Data, Data?) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.themePack) private var themePack
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pitch = -15.0
     @State private var yaw = 25.0
@@ -50,10 +51,7 @@ struct SpatialStudioView: View {
                         .buttonStyle(.pkPrimary)
                         .accessibilityIdentifier("studio.capture3d")
                     }
-                    HStack {
-                        Button("studio.importModel") { importing = true }.buttonStyle(.pkSecondary)
-                        Button("editor.addToStrip", action: add).buttonStyle(.pkPrimary).disabled(stage == nil)
-                    }
+                    studioActions
                     if error { Text("studio.modelError").pkSecondaryInk() }
                     }
                     .padding(PKSpace.m).pkGlass(PKRadius.l)
@@ -98,8 +96,18 @@ struct SpatialStudioView: View {
             }
             .fullScreenCover(isPresented: $capturing) { Group {
                 ObjectCaptureFlow { model in load(model) }
-            }.pkSheet(theme) }
+            }.pkSheet(themePack) }
         }.pkBackdrop() }
+    }
+
+    private var studioActions: some View {
+        HStack {
+            Button("studio.importModel") { importing = true }
+                .buttonStyle(.pkSecondary)
+            Button("editor.addToStrip", action: add)
+                .buttonStyle(.pkPrimary)
+                .disabled(stage == nil)
+        }
     }
 
     private func labeledSlider(_ title: LocalizedStringKey, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
